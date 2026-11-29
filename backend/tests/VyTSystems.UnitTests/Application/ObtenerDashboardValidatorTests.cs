@@ -69,7 +69,7 @@ public sealed class ObtenerDashboardValidatorTests
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
             behavior.Handle(
                 new ObtenerDashboardQuery(periodoInvalido),
-                _ =>
+                () =>
                 {
                     handlerEjecutado = true;
                     return Task.FromResult(

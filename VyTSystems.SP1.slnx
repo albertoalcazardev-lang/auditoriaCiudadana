@@ -1,0 +1,138 @@
+<Solution>
+  <Folder Name="/Inicio/">
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/backend/">
+    <Project Path="backend/VyTSystems.API/VyTSystems.API.csproj" />
+    <Project Path="backend/VyTSystems.Application/VyTSystems.Application.csproj" />
+    <Project Path="backend/VyTSystems.Domain/VyTSystems.Domain.csproj" />
+    <Project Path="backend/VyTSystems.Infrastructure/VyTSystems.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/VyTSystems.IntegrationTests/VyTSystems.IntegrationTests.csproj" />
+    <Project Path="backend/tests/VyTSystems.UnitTests/VyTSystems.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/frontend/">
+    <File Path="frontend/index.html" />
+    <File Path="frontend/package-lock.json" />
+    <File Path="frontend/package.json" />
+    <File Path="frontend/playwright.config.ts" />
+    <File Path="frontend/tsconfig.app.json" />
+    <File Path="frontend/tsconfig.json" />
+    <File Path="frontend/tsconfig.node.json" />
+    <File Path="frontend/vite.config.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/app/">
+    <File Path="frontend/src/app/App.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/app/providers/">
+    <File Path="frontend/src/app/providers/AppProviders.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/app/router/">
+    <File Path="frontend/src/app/router/AppRouter.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/core/api/">
+    <File Path="frontend/src/core/api/httpClient.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/core/config/">
+    <File Path="frontend/src/core/config/env.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/api/">
+    <File Path="frontend/src/features/auth/api/authApi.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/components/">
+    <File Path="frontend/src/features/auth/components/AuthCard.tsx" />
+    <File Path="frontend/src/features/auth/components/LoginForm.tsx" />
+    <File Path="frontend/src/features/auth/components/PasswordField.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/hooks/">
+    <File Path="frontend/src/features/auth/hooks/authMessage.ts" />
+    <File Path="frontend/src/features/auth/hooks/useLoginViewModel.ts" />
+    <File Path="frontend/src/features/auth/hooks/useSessionViewModel.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/">
+    <File Path="frontend/src/features/auth/login.css" />
+    <File Path="frontend/src/features/auth/loginVariants.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/pages/">
+    <File Path="frontend/src/features/auth/pages/LoginPage.tsx" />
+    <File Path="frontend/src/features/auth/pages/RegisterPage.tsx" />
+    <File Path="frontend/src/features/auth/pages/SessionRoute.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/auth/types/">
+    <File Path="frontend/src/features/auth/types/auth.types.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/api/">
+    <File Path="frontend/src/features/dashboard/api/dashboardApi.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/components/">
+    <File Path="frontend/src/features/dashboard/components/AreaBarChart.tsx" />
+    <File Path="frontend/src/features/dashboard/components/KpiCard.tsx" />
+    <File Path="frontend/src/features/dashboard/components/PeriodSelect.tsx" />
+    <File Path="frontend/src/features/dashboard/components/RecentActivity.tsx" />
+    <File Path="frontend/src/features/dashboard/components/StatusDonut.tsx" />
+    <File Path="frontend/src/features/dashboard/components/UpcomingDeadlines.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/">
+    <File Path="frontend/src/features/dashboard/dashboard.css" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/hooks/">
+    <File Path="frontend/src/features/dashboard/hooks/useDashboardViewModel.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/pages/">
+    <File Path="frontend/src/features/dashboard/pages/DashboardPage.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/dashboard/types/">
+    <File Path="frontend/src/features/dashboard/types/dashboard.types.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/api/">
+    <File Path="frontend/src/features/solicitudes/api/solicitudesApi.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/components/">
+    <File Path="frontend/src/features/solicitudes/components/AreaReceptoraCombobox.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/ConfirmacionModal.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/EditarSolicitudForm.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/EliminarSolicitudModal.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/NuevaSolicitudForm.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/SolicitudCamposEditablesGrid.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/SolicitudConfirmacionView.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/SolicitudesFiltrosPopover.tsx" />
+    <File Path="frontend/src/features/solicitudes/components/SolicitudesTabla.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/hooks/">
+    <File Path="frontend/src/features/solicitudes/hooks/solicitudesDateUtils.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/solicitudesFormUtils.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/solicitudesListadoUtils.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/useDetalleSolicitudViewModel.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/useEditarSolicitudViewModel.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/useNuevaSolicitudViewModel.ts" />
+    <File Path="frontend/src/features/solicitudes/hooks/useSolicitudesListadoViewModel.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/pages/">
+    <File Path="frontend/src/features/solicitudes/pages/DetalleSolicitudPage.tsx" />
+    <File Path="frontend/src/features/solicitudes/pages/EditarSolicitudPage.tsx" />
+    <File Path="frontend/src/features/solicitudes/pages/NuevaSolicitudPage.tsx" />
+    <File Path="frontend/src/features/solicitudes/pages/SolicitudesListadoPage.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/">
+    <File Path="frontend/src/features/solicitudes/solicitudes.css" />
+  </Folder>
+  <Folder Name="/frontend/src/features/solicitudes/types/">
+    <File Path="frontend/src/features/solicitudes/types/solicitudes.types.ts" />
+  </Folder>
+  <Folder Name="/frontend/src/">
+    <File Path="frontend/src/index.css" />
+    <File Path="frontend/src/main.tsx" />
+  </Folder>
+  <Folder Name="/frontend/src/shared/components/">
+    <File Path="frontend/src/shared/components/adminShell.css" />
+    <File Path="frontend/src/shared/components/AdminShell.tsx" />
+  </Folder>
+  <Folder Name="/frontend/tests/">
+    <File Path="frontend/tests/auth.spec.ts" />
+    <File Path="frontend/tests/dashboard.spec.ts" />
+    <File Path="frontend/tests/editar-solicitud.spec.ts" />
+    <File Path="frontend/tests/listar-solicitudes.spec.ts" />
+    <File Path="frontend/tests/solicitudes.spec.ts" />
+  </Folder>
+</Solution>

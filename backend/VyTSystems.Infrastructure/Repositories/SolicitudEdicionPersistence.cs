@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MySql.Data.MySqlClient;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Domain.Entities;
 using VyTSystems.Infrastructure.Persistence;
 

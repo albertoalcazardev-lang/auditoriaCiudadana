@@ -1,4 +1,4 @@
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Application.Common.Results;
 using VyTSystems.Application.Solicitudes.Eliminar;
 

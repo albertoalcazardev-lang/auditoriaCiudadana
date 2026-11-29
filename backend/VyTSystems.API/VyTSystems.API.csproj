@@ -20,4 +20,29 @@
     <ProjectReference Include="..\VyTSystems.Infrastructure\VyTSystems.Infrastructure.csproj" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <Frontend>$(MSBuildProjectDirectory)/../../frontend</Frontend>
+  </PropertyGroup>
+  <ItemGroup>
+    <ReactSource Include="$(Frontend)/src/**/*;$(Frontend)/index.html;$(Frontend)/package*.json;$(Frontend)/vite.config.ts;$(Frontend)/tsconfig*.json" />
+    <UpToDateCheckInput Include="@(ReactSource)" />
+    <UpToDateCheckOutput Include="wwwroot/index.html" />
+  </ItemGroup>
+  <Target Name="InstallReact" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="$(Frontend)/package-lock.json;$(Frontend)/package.json" Outputs="$(Frontend)/node_modules/.sp1-installed">
+    <Exec WorkingDirectory="$(Frontend)" Command="npm ci --no-audit --no-fund" />
+    <Touch Files="$(Frontend)/node_modules/.sp1-installed" AlwaysCreate="true" />
+  </Target>
+  <Target Name="BuildReact" Condition="'$(DesignTimeBuild)' != 'true'" BeforeTargets="PrepareForBuild" DependsOnTargets="InstallReact" Inputs="@(ReactSource)" Outputs="wwwroot/index.html">
+    <Exec WorkingDirectory="$(Frontend)" Command="npm run build" />
+    <ItemGroup>
+      <ReactAsset Include="$(Frontend)/dist/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ReactAsset)" DestinationFiles="@(ReactAsset->'wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+  <Target Name="PublishReact" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishReactAsset Include="$(Frontend)/dist/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PublishReactAsset)" DestinationFiles="@(PublishReactAsset->'$(PublishDir)/wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
 </Project>
