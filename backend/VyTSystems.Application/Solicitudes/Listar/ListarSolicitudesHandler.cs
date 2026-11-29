@@ -1,7 +1,7 @@
 using System.Globalization;
 using MapsterMapper;
 using MediatR;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Application.Common.Results;
 using VyTSystems.Application.Solicitudes.Common;
 using VyTSystems.Domain.Entities;

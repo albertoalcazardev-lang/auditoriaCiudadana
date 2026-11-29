@@ -1,27 +1,42 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using VyTSystems.API.Contracts.Common;
+using VyTSystems.Application.Auth.Login;
 using VyTSystems.Application.Common.Results;
 
 namespace VyTSystems.API.Extensions;
 
 internal static class ResultActionResultExtensions
 {
-    public static IActionResult UnauthorizedProblem(this ControllerBase controller) =>
-        BuildProblemResult(
-            controller,
-            StatusCodes.Status401Unauthorized,
-            "No autenticado",
-            "Debes iniciar sesión para acceder a este recurso.",
-            "Auth.Unauthenticated");
-
-    public static IActionResult ToActionResult<TSource, TResponse>(
+    public static IActionResult ToLoginActionResult(
         this ControllerBase controller,
-        Result<TSource> result,
-        Func<TSource, TResponse> map) =>
+        Result<LoginResult> result)
+    {
+        if (result.IsFailure)
+        {
+            return controller.ToFailureResult(result);
+        }
+
+        return result.Value switch
+        {
+            LoginResult.Authorized => controller.Ok(),
+            LoginResult.Rejected => controller.Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Usuario o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo."),
+            LoginResult.ServiceUnavailable => controller.Problem(
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "El servicio de autenticación no está disponible. Inténtalo de nuevo."),
+            _ => throw new InvalidOperationException("Resultado de login no reconocido.")
+        };
+    }
+
+    public static IActionResult ToActionResult<TResponse>(
+        this ControllerBase controller,
+        Result<TResponse> result) =>
         result.IsFailure
             ? controller.ToFailureResult(result)
-            : controller.Ok(map(result.Value));
+            : controller.Ok(result.Value);
 
     public static IActionResult ToNoContentResult(
         this ControllerBase controller,
@@ -30,36 +45,31 @@ internal static class ResultActionResultExtensions
             ? controller.ToFailureResult(result)
             : controller.NoContent();
 
-    public static IActionResult ToActionResultWithETag<TSource, TResponse>(
+    public static IActionResult ToActionResultWithETag<TResponse>(
         this ControllerBase controller,
-        Result<TSource> result,
-        Func<TSource, TResponse> map,
-        Func<TSource, string> formatETag)
+        Result<VersionedResponse<TResponse>> result)
     {
         if (result.IsFailure)
         {
             return controller.ToFailureResult(result);
         }
 
-        controller.Response.Headers.ETag = formatETag(result.Value);
-        return controller.Ok(map(result.Value));
+        controller.Response.Headers.ETag = result.Value.ETag;
+        return controller.Ok(result.Value.Body);
     }
 
-    public static IActionResult ToCreatedOrOkResult<TSource, TResponse>(
+    public static IActionResult ToCreatedOrOkResult<TResponse>(
         this ControllerBase controller,
-        Result<TSource> result,
-        Func<TSource, TResponse> map,
-        Func<TSource, bool> isIdempotentReplay)
+        Result<IdempotentCreationResponse<TResponse>> result)
     {
         if (result.IsFailure)
         {
             return controller.ToFailureResult(result);
         }
 
-        var response = map(result.Value);
-        return isIdempotentReplay(result.Value)
-            ? controller.Ok(response)
-            : controller.StatusCode(StatusCodes.Status201Created, response);
+        return result.Value.IsReplay
+            ? controller.Ok(result.Value.Body)
+            : controller.StatusCode(StatusCodes.Status201Created, result.Value.Body);
     }
 
     public static IActionResult ToFailureResult(this ControllerBase controller, Result result)

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Infrastructure.Persistence;
 
 namespace VyTSystems.Infrastructure.Repositories;

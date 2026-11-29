@@ -27,6 +27,9 @@ public sealed record Error(string Code, string Description, ErrorType Type = Err
     public static Error Conflict(string code, string description) =>
         new(code, description, ErrorType.Conflict);
 
+    public static Error Unauthorized(string code, string description) =>
+        new(code, description, ErrorType.Unauthorized);
+
     public static Error PreconditionFailed(string code, string description) =>
         new(code, description, ErrorType.PreconditionFailed);
 

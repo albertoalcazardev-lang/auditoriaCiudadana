@@ -63,7 +63,7 @@ public sealed class SolicitudMappingAndPipelineTests
             FechaVencimiento: "bad");
 
         var ex = await Assert.ThrowsAsync<ValidationException>(() =>
-            behavior.Handle(invalido, _ =>
+            behavior.Handle(invalido, () =>
             {
                 nextInvocado = true;
                 return Task.FromResult(Result.Failure<CrearSolicitudResult>(Error.Failure("Test", "No")));
@@ -82,7 +82,7 @@ public sealed class SolicitudMappingAndPipelineTests
 
         var nextQuery = false;
         var exQuery = await Assert.ThrowsAsync<ValidationException>(() =>
-            queryBehavior.Handle(new ObtenerSolicitudParaEdicionQuery("   "), _ =>
+            queryBehavior.Handle(new ObtenerSolicitudParaEdicionQuery("   "), () =>
             {
                 nextQuery = true;
                 return Task.FromResult(Result.Failure<ObtenerSolicitudParaEdicionResult>(Error.Failure("Test", "No")));
@@ -112,7 +112,7 @@ public sealed class SolicitudMappingAndPipelineTests
             FechaVencimiento: "2026-05-15");
 
         var exEdit = await Assert.ThrowsAsync<ValidationException>(() =>
-            editBehavior.Handle(cmdInvalido, _ =>
+            editBehavior.Handle(cmdInvalido, () =>
             {
                 nextEdit = true;
                 return Task.FromResult(Result.Failure<EditarSolicitudResult>(Error.Failure("Test", "No")));

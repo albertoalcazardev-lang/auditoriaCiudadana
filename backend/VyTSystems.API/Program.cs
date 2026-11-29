@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.OpenApi;
+using VyTSystems.Application.Abstractions.Authentication;
 using VyTSystems.API.Extensions;
 using VyTSystems.API.Middleware;
 using VyTSystems.API.Services.Authentication;
@@ -10,6 +10,10 @@ using VyTSystems.Application;
 using VyTSystems.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment() && string.IsNullOrEmpty(builder.Configuration["urls"]))
+{
+    builder.WebHost.UseUrls("https://localhost:7080", "http://localhost:5080");
+}
 
 // El filtro MVC ValidateAntiForgeryToken se registra con los servicios de MVC ViewFeatures.
 builder.Services.AddControllersWithViews()
@@ -24,75 +28,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
-builder.Services.AddOpenApi(options =>
-{
-    options.AddOperationTransformer((operation, context, _) =>
-    {
-        if (string.Equals(context.Description.RelativePath, "api/solicitudes", StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(context.Description.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase))
-        {
-            operation.Parameters ??= [];
-            var existente = operation.Parameters.FirstOrDefault(p =>
-                string.Equals(p.Name, "Idempotency-Key", StringComparison.OrdinalIgnoreCase) &&
-                p.In == ParameterLocation.Header);
-
-            if (existente is OpenApiParameter parametro)
-            {
-                parametro.Required = true;
-                parametro.Description = "Clave única de idempotencia generada por el cliente (^[A-Za-z0-9._:-]{1,100}$).";
-            }
-            else if (existente is null)
-            {
-                operation.Parameters.Add(new OpenApiParameter
-                {
-                    Name = "Idempotency-Key",
-                    In = ParameterLocation.Header,
-                    Required = true,
-                    Description = "Clave única de idempotencia generada por el cliente (^[A-Za-z0-9._:-]{1,100}$).",
-                    Schema = new OpenApiSchema
-                    {
-                        Type = JsonSchemaType.String,
-                        MaxLength = 100,
-                        Pattern = "^[A-Za-z0-9._:-]{1,100}$"
-                    }
-                });
-            }
-        }
-
-        if (string.Equals(context.Description.RelativePath, "api/solicitudes/{id}", StringComparison.OrdinalIgnoreCase) &&
-            (string.Equals(context.Description.HttpMethod, "PUT", StringComparison.OrdinalIgnoreCase) ||
-             string.Equals(context.Description.HttpMethod, "DELETE", StringComparison.OrdinalIgnoreCase)))
-        {
-            operation.Parameters ??= [];
-            var existente = operation.Parameters.FirstOrDefault(p =>
-                string.Equals(p.Name, "If-Match", StringComparison.OrdinalIgnoreCase) &&
-                p.In == ParameterLocation.Header);
-
-            if (existente is OpenApiParameter parametro)
-            {
-                parametro.Required = true;
-                parametro.Description = "ETag fuerte vigente de la solicitud entre comillas dobles (RFC 9110).";
-            }
-            else if (existente is null)
-            {
-                operation.Parameters.Add(new OpenApiParameter
-                {
-                    Name = "If-Match",
-                    In = ParameterLocation.Header,
-                    Required = true,
-                    Description = "ETag fuerte vigente de la solicitud entre comillas dobles (RFC 9110).",
-                    Schema = new OpenApiSchema
-                    {
-                        Type = JsonSchemaType.String,
-                        Pattern = "^\"[\\x21\\x23-\\x7E]{1,128}\"$"
-                    }
-                });
-            }
-        }
-
-        return Task.CompletedTask;
-    });
-});
+builder.Services.AddSp1OpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddConfiguredCors(builder.Configuration);
@@ -131,6 +67,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAuthenticatedSessionService, AuthenticatedSessionService>();
+builder.Services.AddApiLayer();
 
 var app = builder.Build();
 
@@ -140,16 +77,18 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseCors(CorsExtensions.FrontendPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+foreach (var route in new[] { "/", "/admin/{*path:nonfile}", "/consulta/{*path:nonfile}", "/registro" })
+{
+    app.MapFallbackToFile(route, "index.html");
+}
 
 app.Run();
 
