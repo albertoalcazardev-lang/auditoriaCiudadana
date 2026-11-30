@@ -125,7 +125,7 @@ export function SolicitudConfirmacionView({
         </div>
       </dl>
 
-      <div className="solicitud-actions-bar">
+      <div className="solicitud-actions-bar solicitud-actions-bar--confirm">
         <div className="solicitud-actions-buttons">
           <button
             type="button"

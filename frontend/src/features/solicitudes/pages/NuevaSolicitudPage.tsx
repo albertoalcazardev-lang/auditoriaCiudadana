@@ -132,16 +132,30 @@ export function NuevaSolicitudPage() {
   const { session, logout } = useSessionViewModel();
 
   if (session.isPending) {
-    return <main role="status">Comprobando sesión…</main>;
+    return (
+      <main role="status" className="app-status-screen">
+        <div className="app-status-card">
+          <p>Comprobando sesión…</p>
+        </div>
+      </main>
+    );
   }
 
   if (session.isError) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-6 py-12">
-        <p role="alert">{authMessage(session.error)}</p>
-        <button type="button" onClick={() => void session.refetch()}>
-          Volver a comprobar la sesión
-        </button>
+      <main className="app-status-screen">
+        <div className="app-status-card">
+          <p role="alert">{authMessage(session.error)}</p>
+          <div className="app-status-actions">
+            <button
+              type="button"
+              className="app-status-btn app-status-btn-primary"
+              onClick={() => void session.refetch()}
+            >
+              Volver a comprobar la sesión
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
@@ -153,16 +167,30 @@ export function NuevaSolicitudPage() {
   const isAdmin = session.data.roles.includes(accessRoles.admin);
   if (!isAdmin) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-6 py-12">
-        <h1>Acceso denegado</h1>
-        <p>Tu sesión no tiene permiso para esta sección.</p>
-        {session.data.roles.includes(accessRoles.consulta) && (
-          <Link to={loginVariants.consulta.destination}>Ir a mi panel</Link>
-        )}
-        {logout.isError && <p role="alert">{authMessage(logout.error)}</p>}
-        <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>
-          {logout.isPending ? 'Cerrando sesión…' : 'Cerrar sesión'}
-        </button>
+      <main className="app-status-screen">
+        <div className="app-status-card">
+          <h1>Acceso denegado</h1>
+          <p>Tu sesión no tiene permiso para esta sección.</p>
+          {logout.isError && <p role="alert">{authMessage(logout.error)}</p>}
+          <div className="app-status-actions">
+            {session.data.roles.includes(accessRoles.consulta) && (
+              <Link
+                to={loginVariants.consulta.destination}
+                className="app-status-link-btn app-status-link-btn-primary"
+              >
+                Ir a mi panel
+              </Link>
+            )}
+            <button
+              type="button"
+              className="app-status-btn app-status-btn-secondary"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              {logout.isPending ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            </button>
+          </div>
+        </div>
       </main>
     );
   }

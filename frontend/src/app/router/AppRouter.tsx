@@ -9,17 +9,19 @@ import { DetalleSolicitudPage } from '../../features/solicitudes/pages/DetalleSo
 
 function BaseWelcomeView() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-        VyT Systems
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-slate-400">
-        Selecciona el acceso correspondiente a tu cuenta.
-      </p>
-      <nav aria-label="Iniciar sesión" className="mt-4 flex gap-6 underline">
-        <Link to="/admin/login">Administrador</Link>
-        <Link to="/consulta/login">Consulta</Link>
-      </nav>
+    <main className="app-status-screen">
+      <div className="app-status-card">
+        <h1>VyT Systems</h1>
+        <p>Selecciona el acceso correspondiente a tu cuenta.</p>
+        <nav aria-label="Iniciar sesión" className="app-status-actions">
+          <Link to="/admin/login" className="app-status-link-btn app-status-link-btn-primary">
+            Administrador
+          </Link>
+          <Link to="/consulta/login" className="app-status-link-btn app-status-link-btn-secondary">
+            Consulta
+          </Link>
+        </nav>
+      </div>
     </main>
   );
 }

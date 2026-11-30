@@ -1,6 +1,7 @@
 .solicitud-card {
   width: 100%;
-  max-width: 960px;
+  max-width: 1080px;
+  margin-inline: auto;
   background-color: #ffffff;
   border: 1px solid #e4e8f0;
   border-radius: 12px;
@@ -327,8 +328,8 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  max-width: 960px;
-  margin-bottom: 16px;
+  max-width: 1080px;
+  margin: 0 auto 16px;
   padding: 12px 16px;
   border-radius: 10px;
   font-size: 14px;
@@ -489,13 +490,17 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background-color: rgba(15, 30, 74, 0.55);
+  overflow-y: auto;
 }
 
 .solicitud-modal {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   padding: 32px;
   background-color: #ffffff;
   border-radius: 16px;
@@ -557,20 +562,48 @@
   word-break: break-word;
 }
 
-@media (max-width: 1024px) {
-  .solicitud-grid,
-  .solicitud-summary-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 1024px) and (min-width: 769px) {
+  .solicitud-card {
+    padding: 24px;
   }
 
-  .solicitud-folio-action-cell {
-    padding-top: 0;
+  .solicitud-grid {
+    gap: 18px 20px;
   }
 }
 
 @media (max-width: 768px) {
   .solicitud-card {
-    padding: 20px;
+    padding: 20px 16px;
+  }
+
+  .solicitud-grid,
+  .solicitud-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .solicitud-folio-action-cell {
+    padding-top: 0;
+  }
+
+  .solicitud-folio-action-cell .solicitud-btn {
+    width: 100%;
+  }
+
+  .solicitud-input,
+  .solicitud-select {
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  .solicitud-combobox-option {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .solicitud-modal {
+    padding: 24px 20px;
   }
 
   .solicitud-mobile-required-note {
@@ -585,9 +618,10 @@
     position: fixed;
     inset: auto 0 0 0;
     z-index: 30;
-    height: 72px;
+    height: calc(72px + env(safe-area-inset-bottom, 0px));
     margin-top: 0;
-    padding: 0 12px;
+    padding: 0 max(12px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(12px, env(safe-area-inset-left, 0px));
     background-color: #ffffff;
     border-top: 1px solid #e4e8f0;
     box-shadow: 0 -4px 12px rgba(17, 24, 39, 0.08);
@@ -610,6 +644,74 @@
     gap: 6px;
     font-size: 13px;
     white-space: nowrap;
+  }
+
+  .solicitud-actions-bar--confirm {
+    position: static;
+    inset: auto;
+    height: auto;
+    margin-top: 24px;
+    padding: 16px 0 0;
+    background: transparent;
+    border-top: 1px solid #e4e8f0;
+    box-shadow: none;
+  }
+
+  .solicitud-actions-bar--confirm .solicitud-actions-buttons {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .solicitud-actions-bar--confirm .solicitud-actions-buttons .solicitud-btn {
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 14px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 480px) {
+  .solicitud-actions-bar--confirm .solicitud-actions-buttons {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .solicitud-actions-bar--confirm .solicitud-actions-buttons .solicitud-btn {
+    width: 100%;
+  }
+
+  .solicitud-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .solicitud-modal-actions .solicitud-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .solicitud-card {
+    padding: 16px 14px;
+  }
+
+  .solicitud-actions-bar:not(.solicitud-actions-bar--confirm) {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+
+  .solicitud-actions-bar:not(.solicitud-actions-bar--confirm) .solicitud-actions-buttons {
+    gap: 6px;
+  }
+
+  .solicitud-actions-bar:not(.solicitud-actions-bar--confirm) .solicitud-actions-buttons .solicitud-btn {
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .solicitud-actions-bar:not(.solicitud-actions-bar--confirm) .solicitud-actions-buttons .solicitud-btn svg {
+    display: none;
   }
 }
 
@@ -634,6 +736,9 @@
 
 .v04-workspace {
   width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -773,6 +878,9 @@
   z-index: 45;
   width: 360px;
   max-width: calc(100vw - 32px);
+  max-height: min(560px, calc(100dvh - 140px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   background-color: #ffffff;
   border: 1px solid #e4e8f0;
@@ -1263,6 +1371,8 @@
 .v04-delete-modal {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   padding: 32px;
   background-color: #ffffff;
   border-radius: 16px;
@@ -1418,10 +1528,45 @@
 }
 
 @media (max-width: 768px) {
+  .v04-search-input {
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  .v04-size-select {
+    min-height: 36px;
+    font-size: 16px;
+  }
+
+  .v04-popover {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    top: auto;
+    z-index: 55;
+    width: auto;
+    max-width: 480px;
+    margin-inline: auto;
+    max-height: calc(100dvh - 88px);
+    padding: 20px 16px;
+    border-radius: 16px;
+    box-shadow: 0 20px 48px rgba(15, 30, 74, 0.28), 0 0 0 100vmax rgba(15, 30, 74, 0.45);
+  }
+
+  .v04-mobile-card .v04-row-actions {
+    gap: 6px;
+  }
+
+  .v04-mobile-card .v04-action-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
   .v04-new-btn {
     position: fixed;
-    right: 20px;
-    bottom: 20px;
+    right: max(20px, env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     z-index: 30;
     width: 56px;
     height: 56px;
@@ -1441,11 +1586,42 @@
 
   .v04-pagination-bar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .v04-pagination-meta {
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .v04-page-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .v04-page-btn {
+    min-width: 36px;
+    height: 36px;
   }
 
   .v04-delete-modal {
     padding: 24px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .v04-popover-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v04-delete-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .v04-delete-modal-actions .solicitud-btn {
+    width: 100%;
+    flex: none;
   }
 }
 
@@ -1468,6 +1644,8 @@
 
 .v07-workspace {
   width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2424,6 +2602,20 @@
 }
 
 /* Responsive V07 */
+@media (min-width: 1440px) {
+  .v07-resumen-grid {
+    grid-template-columns:
+      minmax(112px, 1fr)
+      minmax(200px, 2.1fr)
+      minmax(140px, 1.35fr)
+      minmax(84px, 0.85fr)
+      minmax(108px, 1fr)
+      minmax(120px, 1.15fr)
+      minmax(100px, 0.95fr)
+      minmax(92px, 0.9fr);
+  }
+}
+
 @media (max-width: 1280px) {
   .v07-resumen-grid {
     min-width: 960px;
@@ -2561,6 +2753,21 @@
 
   .v07-not-found-card {
     padding: 40px 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .v07-resumen-grid {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .v07-resumen-cell:nth-child(2n)::before {
+    left: -6px;
+  }
+
+  .v07-apelacion-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
