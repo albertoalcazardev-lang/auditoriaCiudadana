@@ -6,7 +6,7 @@ plugins {
 val appBaseUrl = (project.findProperty("APP_BASE_URL") as String?)
   ?.trim()
   ?.takeIf { it.isNotEmpty() }
-  ?: "https://auditoria-ciudadana.onrender.com"
+  ?: "https://auditoriaciudadana-1.onrender.com"
 
 android {
   namespace = "com.vytsystems.auditoriaciudadana"
