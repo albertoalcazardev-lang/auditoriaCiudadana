@@ -184,20 +184,35 @@ public sealed partial class Solicitud : Entity<Guid>
     }
 
     /// <summary>
+    /// Calcula de forma pura los días restantes no negativos hasta la fecha de vencimiento respecto al día indicado.
+    /// </summary>
+    public static int CalcularDiasRestantes(DateOnly fechaVencimiento, DateOnly hoy) =>
+        Math.Max(0, fechaVencimiento.DayNumber - hoy.DayNumber);
+
+    /// <summary>
+    /// Calcula de forma pura el estatus efectivo considerando precedencia de entrega sobre vencimiento.
+    /// </summary>
+    public static EstatusEfectivo ObtenerEstatusEfectivo(
+        EstatusEntrega estatusEntrega,
+        DateOnly fechaVencimiento,
+        DateOnly hoy) =>
+        estatusEntrega == EstatusEntrega.Entregada
+            ? EstatusEfectivo.Entregada
+            : hoy > fechaVencimiento
+                ? EstatusEfectivo.Vencida
+                : EstatusEfectivo.EnProceso;
+
+    /// <summary>
     /// Calcula los días restantes no negativos hasta la fecha de vencimiento respecto al día indicado.
     /// </summary>
     public int CalcularDiasRestantes(DateOnly hoy) =>
-        Math.Max(0, FechaVencimiento.DayNumber - hoy.DayNumber);
+        CalcularDiasRestantes(FechaVencimiento, hoy);
 
     /// <summary>
     /// Obtiene el estatus efectivo considerando si ya fue entregada o si superó la fecha de vencimiento.
     /// </summary>
     public EstatusEfectivo ObtenerEstatusEfectivo(DateOnly hoy) =>
-        EstatusEntrega == EstatusEntrega.Entregada
-            ? EstatusEfectivo.Entregada
-            : hoy > FechaVencimiento
-                ? EstatusEfectivo.Vencida
-                : EstatusEfectivo.EnProceso;
+        ObtenerEstatusEfectivo(EstatusEntrega, FechaVencimiento, hoy);
 
     /// <summary>
     /// Determina si una cadena cumple con el formato válido de folio de dominio.

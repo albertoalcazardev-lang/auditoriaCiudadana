@@ -8,6 +8,7 @@
     "test:auth": "playwright test tests/auth.spec.ts",
     "test:solicitudes": "playwright test tests/solicitudes.spec.ts",
     "test:editar-solicitud": "playwright test tests/editar-solicitud.spec.ts",
+    "test:detalle-solicitud": "playwright test tests/detalle-solicitud.spec.ts",
     "test:e2e": "playwright test",
     "build": "tsc -b && vite build",
     "preview": "vite preview"

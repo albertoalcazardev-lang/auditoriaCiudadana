@@ -1,5 +1,6 @@
 using VyTSystems.API.Contracts.Common;
 using VyTSystems.API.Contracts.Solicitudes;
+using VyTSystems.API.Contracts.Solicitudes.Detalle;
 using VyTSystems.Application.Common.Results;
 
 namespace VyTSystems.API.Orchestrators.Solicitudes;
@@ -11,6 +12,10 @@ public interface ISolicitudesOrchestrator
         CancellationToken cancellationToken = default);
 
     Task<Result<SolicitudesCatalogosResponse>> ObtenerCatalogosAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<Result<VersionedResponse<SolicitudDetalleResponse>>> ObtenerDetalleAsync(
+        string? folio,
         CancellationToken cancellationToken = default);
 
     Task<Result<VersionedResponse<SolicitudEdicionResponse>>> ObtenerParaEdicionAsync(

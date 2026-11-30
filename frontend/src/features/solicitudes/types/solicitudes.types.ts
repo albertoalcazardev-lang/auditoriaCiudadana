@@ -243,3 +243,143 @@ export interface DeleteFeedbackBanner {
   message: string;
   canRefreshList: boolean;
 }
+
+/* ==========================================================================
+   V07 — Detalle de solicitud para Administrador (US-ADM-006)
+   ========================================================================== */
+
+export type MedioEntregaCodigo =
+  | 'Digital'
+  | 'Impreso'
+  | 'PortalWeb'
+  | 'CorreoElectronico'
+  | (string & {});
+
+export type EstatusEntregaCodigo = 'EnProceso' | 'Entregada' | 'Vencida' | (string & {});
+
+export type EstatusEfectivoCodigo = 'EnProceso' | 'Entregada' | 'Vencida' | (string & {});
+
+export type TipoSolicitudCodigo = 'Informacion' | 'Aclaracion' | 'Otro' | (string & {});
+
+export type TipoEvidenciaCodigo =
+  | 'Carpeta'
+  | 'Link'
+  | 'Documento'
+  | 'Fotografia'
+  | 'Correo'
+  | 'Otro'
+  | (string & {});
+
+export type TipoAcuseCodigo =
+  | 'Sello'
+  | 'Folio'
+  | 'Electronico'
+  | 'Correo'
+  | 'NoAplica'
+  | (string & {});
+
+export interface SolicitudDetalleDisponibilidadDto {
+  observaciones: boolean;
+  enlaceEvidencia: boolean;
+  detalleAcuse: boolean;
+  respuesta: boolean;
+  amparo: boolean;
+  archivosAdjuntos: boolean;
+}
+
+export interface SolicitudRespuestaDetalleDto {
+  fechaRespuesta: string | null; // "yyyy-MM-dd"
+  resumen: string | null;
+  responsable: string | null;
+  estatus: string | null;
+}
+
+export interface SolicitudHistorialEventoDto {
+  id: string;
+  tipo: 'Registrado' | 'EnCurso' | 'Completado';
+  titulo: string;
+  detalle: string | null;
+  ocurridoEnUtc: string; // ISO-8601 UTC
+  actor: string | null;
+}
+
+export interface SolicitudApelacionItemDto {
+  id: string;
+  numero: string;
+  fecha: string; // "yyyy-MM-dd"
+  estatus: string;
+  resolucion: string | null;
+}
+
+export interface SolicitudAmparoDetalleDto {
+  numero: string;
+  fechaPresentacion: string; // "yyyy-MM-dd"
+  autoridad: string;
+  estatus: string;
+  observaciones: string | null;
+  apelaciones: SolicitudApelacionItemDto[];
+}
+
+export interface SolicitudArchivoAdjuntoDto {
+  id: string;
+  tipo: string; // "PDF" | "XLSX" | "DOCX" | "Imagen" | otro
+  nombre: string;
+  tamanoBytes: number | null;
+  tamanoTexto: string | null;
+  fechaCargaUtc: string | null; // ISO-8601 UTC
+  verUrl: string | null;
+  descargarUrl: string | null;
+}
+
+export interface SolicitudDetalleDto {
+  id: string;
+  folio: string;
+  esFolioAutomatico: boolean;
+  asunto: string;
+  areaReceptoraId: string;
+  areaReceptora: string;
+  medioEntrega: MedioEntregaCodigo;
+  medioEntregaNombre: string;
+  estatusEntrega: EstatusEntregaCodigo;
+  estatusEntregaNombre: string;
+  estatusEfectivo: EstatusEfectivoCodigo;
+  estatusEfectivoNombre: string;
+  tipoSolicitud: TipoSolicitudCodigo;
+  tipoSolicitudNombre: string;
+  tipoEvidencia: TipoEvidenciaCodigo;
+  tipoEvidenciaNombre: string;
+  tieneAcuse: boolean;
+  tipoAcuse: TipoAcuseCodigo;
+  tipoAcuseNombre: string;
+  fechaEntrega: string; // "yyyy-MM-dd"
+  horaEntrega: string; // "HH:mm"
+  fechaVencimiento: string; // "yyyy-MM-dd"
+  diasRestantes: number;
+  creadoEnUtc: string; // ISO-8601 UTC
+  version: string;
+  disponibilidad: SolicitudDetalleDisponibilidadDto;
+  observaciones: string | null;
+  enlaceEvidencia: string | null;
+  archivoAcuseNombre: string | null;
+  archivoAcuseUrl: string | null;
+  fechaAcuse: string | null; // "yyyy-MM-dd"
+  respuesta: SolicitudRespuestaDetalleDto | null;
+  historial: SolicitudHistorialEventoDto[];
+  amparo: SolicitudAmparoDetalleDto | null;
+  archivosAdjuntos: SolicitudArchivoAdjuntoDto[];
+}
+
+export interface SolicitudDetalleSnapshot {
+  detalle: SolicitudDetalleDto;
+  etag: string;
+}
+
+export type AdjuntoActionMode = 'ver' | 'descargar';
+
+export interface AdjuntoInlineErrorState {
+  message: string;
+  lastAction: AdjuntoActionMode;
+  canRetry: boolean;
+}
+
+export type ArchivoTipoBadgeVariant = 'pdf' | 'xlsx' | 'docx' | 'imagen' | 'other';

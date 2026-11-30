@@ -1,10 +1,12 @@
 using VyTSystems.API.Contracts.Common;
 using VyTSystems.API.Contracts.Solicitudes;
+using VyTSystems.API.Contracts.Solicitudes.Detalle;
 using VyTSystems.Application.Solicitudes.Catalogos;
 using VyTSystems.Application.Solicitudes.Crear;
 using VyTSystems.Application.Solicitudes.Editar;
 using VyTSystems.Application.Solicitudes.Eliminar;
 using VyTSystems.Application.Solicitudes.Listar;
+using VyTSystems.Application.Solicitudes.ObtenerDetalle;
 using VyTSystems.Application.Solicitudes.ObtenerParaEdicion;
 
 namespace VyTSystems.API.Mappers.Solicitudes;
@@ -27,6 +29,8 @@ public interface ISolicitudesContractMapper
         string? solicitudId,
         string? versionConcurrencia);
 
+    ObtenerDetalleSolicitudQuery ToObtenerDetalleQuery(string? folio);
+
     ObtenerSolicitudParaEdicionQuery ToObtenerParaEdicionQuery(string? folio);
 
     SolicitudesCatalogosResponse ToCatalogosResponse(SolicitudesCatalogosDto dto);
@@ -34,6 +38,8 @@ public interface ISolicitudesContractMapper
     ListadoSolicitudesResponse ToListadoResponse(ListarSolicitudesResult result);
 
     IdempotentCreationResponse<CrearSolicitudResponse> ToCreacionResponse(CrearSolicitudResult result);
+
+    VersionedResponse<SolicitudDetalleResponse> ToDetalleVersionedResponse(ObtenerDetalleSolicitudResult result);
 
     VersionedResponse<SolicitudEdicionResponse> ToEdicionVersionedResponse(ObtenerSolicitudParaEdicionResult result);
 

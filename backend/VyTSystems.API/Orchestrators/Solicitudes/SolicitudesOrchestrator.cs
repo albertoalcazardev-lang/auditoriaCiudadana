@@ -1,6 +1,7 @@
 using MediatR;
 using VyTSystems.API.Contracts.Common;
 using VyTSystems.API.Contracts.Solicitudes;
+using VyTSystems.API.Contracts.Solicitudes.Detalle;
 using VyTSystems.API.Extensions;
 using VyTSystems.API.Mappers.Solicitudes;
 using VyTSystems.API.Validators.Solicitudes;
@@ -33,6 +34,20 @@ public sealed class SolicitudesOrchestrator(
     {
         var result = await sender.Send(new ObtenerCatalogosSolicitudQuery(), cancellationToken);
         return result.MapTo(mapper.ToCatalogosResponse);
+    }
+
+    public async Task<Result<VersionedResponse<SolicitudDetalleResponse>>> ObtenerDetalleAsync(
+        string? folio,
+        CancellationToken cancellationToken = default)
+    {
+        var validation = validator.ValidarObtenerDetalle(folio);
+        if (validation.IsFailure)
+        {
+            return validation.PropagateFailure<VersionedResponse<SolicitudDetalleResponse>>();
+        }
+
+        var result = await sender.Send(validation.Value, cancellationToken);
+        return result.MapTo(mapper.ToDetalleVersionedResponse);
     }
 
     public async Task<Result<VersionedResponse<SolicitudEdicionResponse>>> ObtenerParaEdicionAsync(

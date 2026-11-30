@@ -317,5 +317,43 @@ public sealed class ApiValidatorsTests
         var delValid = validator.ValidarEliminar(ValidSolicitudId, new StringValues(ValidStrongETag));
         Assert.True(delValid.IsSuccess);
         Assert.Equal("0123456789abcdef0123456789abcdef", delValid.Value.VersionConcurrencia);
+
+        // GET detalle con folio válido y con parámetro folio duplicado -> 400 en errors.folio sin llamar a MediatR
+        var detalleOk = validator.ValidarObtenerDetalle("00077-AbC/2026_1.0", QueryCollection.Empty);
+        Assert.True(detalleOk.IsSuccess);
+        Assert.Equal("00077-AbC/2026_1.0", detalleOk.Value.Folio);
+
+        var dupFolioQuery = new QueryCollection(new Dictionary<string, StringValues>
+        {
+            ["folio"] = new StringValues(["SOL-1", "SOL-2"])
+        });
+        var detalleDup = validator.ValidarObtenerDetalle("SOL-1", dupFolioQuery);
+        Assert.True(detalleDup.IsFailure);
+        Assert.Single(detalleDup.ValidationErrors, e => e.PropertyName == "Folio");
+
+        var (dupProvider, dupSender, dupHttpContext) = CreateApiProvider(
+            session: activeSession,
+            isAuthenticatedPrincipal: true,
+            path: "/api/solicitudes/detalle",
+            query: new Dictionary<string, StringValues>
+            {
+                ["folio"] = new StringValues(["SOL-1", "SOL-2"])
+            });
+        using (dupProvider)
+        using (var dupScope = dupProvider.CreateScope())
+        {
+            dupHttpContext.RequestServices = dupScope.ServiceProvider;
+            var dupOrchestrator = dupScope.ServiceProvider.GetRequiredService<ISolicitudesOrchestrator>();
+            var dupController = new SolicitudesController(dupOrchestrator)
+            {
+                ControllerContext = new ControllerContext { HttpContext = dupHttpContext }
+            };
+
+            var dupRes = await dupController.ObtenerDetalle("SOL-1", CancellationToken.None);
+            var badReq = Assert.IsType<BadRequestObjectResult>(dupRes);
+            var valProblem = Assert.IsType<ValidationProblemDetails>(badReq.Value);
+            Assert.True(valProblem.Errors.ContainsKey("folio"));
+            Assert.Equal(0, dupSender.SendCallCount);
+        }
     }
 }

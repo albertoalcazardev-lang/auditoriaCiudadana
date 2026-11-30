@@ -794,10 +794,24 @@ export function useSolicitudesListadoViewModel() {
 
   const goToVerSolicitud = useCallback(
     (folio: string) => {
+      const hadPendingDebounce = debounceTimerRef.current !== null;
       clearPendingSearchDebounce();
-      navigate(`/admin/solicitudes/${encodeURIComponent(folio)}`);
+
+      const current = urlStateRef.current;
+      const trimmedSearch = searchInput.trim();
+      const effectiveState: SolicitudesUrlQueryState =
+        hadPendingDebounce && trimmedSearch !== current.q
+          ? { ...current, q: trimmedSearch, page: 1 }
+          : current;
+
+      const qs = buildSolicitudesSearchParams(effectiveState).toString();
+      const returnTo = qs ? `/admin/solicitudes?${qs}` : '/admin/solicitudes';
+
+      navigate(`/admin/solicitudes/${encodeURIComponent(folio)}`, {
+        state: { fromListado: returnTo },
+      });
     },
-    [clearPendingSearchDebounce, navigate],
+    [clearPendingSearchDebounce, navigate, searchInput],
   );
 
   const goToEditarSolicitud = useCallback(
