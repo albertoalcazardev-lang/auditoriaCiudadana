@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VyTSystems.Application.Abstractions.Authentication;
@@ -8,12 +9,20 @@ using VyTSystems.API.Middleware;
 using VyTSystems.API.Services.Authentication;
 using VyTSystems.Application;
 using VyTSystems.Infrastructure;
+using VyTSystems.Infrastructure.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsDevelopment() && string.IsNullOrEmpty(builder.Configuration["urls"]))
 {
     builder.WebHost.UseUrls("https://localhost:7080", "http://localhost:5080");
 }
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // El filtro MVC ValidateAntiForgeryToken se registra con los servicios de MVC ViewFeatures.
 builder.Services.AddControllersWithViews()
@@ -71,6 +80,9 @@ builder.Services.AddApiLayer();
 
 var app = builder.Build();
 
+await app.Services.InitializeDatabaseAsync();
+
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -84,6 +96,7 @@ app.UseCors(CorsExtensions.FrontendPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/healthz", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapControllers();
 app.MapFallbackToFile("/admin/solicitudes/{*folio}", "index.html");
 foreach (var route in new[] { "/", "/admin/{*path:nonfile}", "/consulta/{*path:nonfile}", "/registro" })

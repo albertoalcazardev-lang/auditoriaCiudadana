@@ -20,14 +20,19 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var rawConnectionString = configuration.GetConnectionString("DefaultConnection");
 
-        if (string.IsNullOrWhiteSpace(connectionString))
+        if (string.IsNullOrWhiteSpace(rawConnectionString))
         {
             throw new InvalidOperationException(
                 "No se encontró la cadena 'ConnectionStrings:DefaultConnection'. " +
                 "Configúrela localmente mediante 'dotnet user-secrets' o variables de entorno (nunca en código versionado).");
         }
+
+        var connectionString = MySqlConnectionStringNormalizer.Normalize(rawConnectionString);
+
+        services.Configure<DatabaseInitializationOptions>(
+            configuration.GetSection(DatabaseInitializationOptions.SectionName));
 
         services.AddDbContext<VyTSystemsDbContext>(options =>
             options.UseMySQL(
@@ -54,6 +59,10 @@ public static class DependencyInjection
         services.AddScoped<ISolicitudListadoReadRepository, SolicitudListadoReadRepository>();
         services.AddScoped<ISolicitudEliminacionPersistence, SolicitudEliminacionPersistence>();
         services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
+        services.AddScoped<ITiDbSchemaMigrator, TiDbSchemaMigrator>();
+        services.AddScoped<IDataSeeder, IdentityRolesAndUsersSeeder>();
+        services.AddScoped<IDataSeeder, CatalogoAreasReceptorasSeeder>();
+        services.AddScoped<IDataSeeder, DemoSolicitudesSeeder>();
         services.AddScoped<DatabaseInitializer>();
 
         return services;

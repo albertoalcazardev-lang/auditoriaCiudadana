@@ -1,45 +1,60 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VyTSystems.Infrastructure.Persistence;
 
 namespace VyTSystems.Infrastructure.Seed;
 
 /// <summary>
-/// Inicializador de base de datos exclusivo para entorno Development.
-/// Verifica conectividad con MySQL, aplica migraciones pendientes cuando existan y ejecuta IDataSeeder.
+/// Inicializador controlado por configuración para aplicar el esquema (MySQL o TiDB Cloud)
+/// y ejecutar los sembradores idempotentes al arranque.
 /// </summary>
 public sealed class DatabaseInitializer(
     VyTSystemsDbContext dbContext,
+    ITiDbSchemaMigrator tiDbSchemaMigrator,
     IEnumerable<IDataSeeder> seeders,
-    IHostEnvironment hostEnvironment,
+    IOptions<DatabaseInitializationOptions> options,
     ILogger<DatabaseInitializer> logger)
 {
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        if (!hostEnvironment.IsDevelopment())
+        var cfg = options.Value;
+        if (!cfg.MigrateOnStartup && !cfg.SeedInitialData)
         {
             return;
         }
 
         if (!await dbContext.Database.CanConnectAsync(cancellationToken))
         {
-            logger.LogWarning("No fue posible conectar a la base de datos MySQL configurada en Development.");
-            return;
+            throw new InvalidOperationException(
+                "No fue posible conectar con el servidor de base de datos MySQL / TiDB configurado en 'ConnectionStrings:DefaultConnection'.");
         }
 
-        var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync(cancellationToken)).ToArray();
-        if (pendingMigrations.Length > 0)
+        if (cfg.MigrateOnStartup)
         {
-            logger.LogInformation("Aplicando {Count} migración(es) pendiente(s) en MySQL...", pendingMigrations.Length);
-            await dbContext.Database.MigrateAsync(cancellationToken);
+            if (await tiDbSchemaMigrator.IsTiDbServerAsync(dbContext, cancellationToken))
+            {
+                await tiDbSchemaMigrator.ApplySchemaAsync(dbContext, cancellationToken);
+            }
+            else
+            {
+                var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync(cancellationToken)).ToArray();
+                if (pendingMigrations.Length > 0)
+                {
+                    logger.LogInformation("Aplicando {Count} migración(es) pendiente(s) en MySQL...", pendingMigrations.Length);
+                    await dbContext.Database.MigrateAsync(cancellationToken);
+                }
+            }
         }
 
-        foreach (var seeder in seeders.OrderBy(s => s.Order))
+        if (cfg.SeedInitialData)
         {
-            logger.LogInformation("Ejecutando seeder del módulo '{ModuleName}'...", seeder.ModuleName);
-            await seeder.SeedAsync(dbContext, cancellationToken);
+            foreach (var seeder in seeders.OrderBy(s => s.Order))
+            {
+                logger.LogInformation("Ejecutando seeder del módulo '{ModuleName}'...", seeder.ModuleName);
+                await seeder.SeedAsync(dbContext, cancellationToken);
+            }
         }
     }
 }

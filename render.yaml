@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: auditoria-ciudadana
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Database__SeedInitialData
+        value: "true"
+      - key: Database__AdminUserName
+        value: Admin
+      - key: Database__AdminPassword
+        value: Admin123!
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
