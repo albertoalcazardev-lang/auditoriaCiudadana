@@ -85,6 +85,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapFallbackToFile("/admin/solicitudes/{*folio}", "index.html");
 foreach (var route in new[] { "/", "/admin/{*path:nonfile}", "/consulta/{*path:nonfile}", "/registro" })
 {
     app.MapFallbackToFile(route, "index.html");

@@ -3,6 +3,7 @@ import {
   httpRequest,
   httpRequestWithHeaders,
 } from '../../../core/api/httpClient';
+import { envConfig } from '../../../core/config/env';
 import { getCsrfToken } from '../../auth/api/authApi';
 import type {
   ActualizarSolicitudPayload,
@@ -10,6 +11,8 @@ import type {
   CrearSolicitudResponse,
   ListadoSolicitudesResponse,
   ListarSolicitudesParams,
+  SolicitudDetalleDto,
+  SolicitudDetalleSnapshot,
   SolicitudEdicionResponse,
   SolicitudEdicionSnapshot,
   SolicitudesCatalogos,
@@ -181,4 +184,58 @@ export async function eliminarSolicitud(id: string, version: string): Promise<vo
     }
     throw new DeleteResponseLostError(error);
   }
+}
+
+export async function obtenerDetalleSolicitud(
+  folio: string,
+  signal?: AbortSignal,
+): Promise<SolicitudDetalleSnapshot> {
+  const { data, headers } = await httpRequestWithHeaders<SolicitudDetalleDto>(
+    `/solicitudes/detalle?folio=${encodeURIComponent(folio.trim())}`,
+    { signal },
+  );
+
+  const etag = headers.get('ETag')?.trim() || formatStrongETag(data.version ?? '');
+  return { detalle: data, etag };
+}
+
+function resolveInternalResourceUrl(internalApiPath: string): string {
+  const trimmedBase = envConfig.apiBaseUrl.endsWith('/')
+    ? envConfig.apiBaseUrl.slice(0, -1)
+    : envConfig.apiBaseUrl;
+
+  if (internalApiPath === '/api') {
+    return trimmedBase || '/api';
+  }
+
+  if (internalApiPath.startsWith('/api/')) {
+    const suffix = internalApiPath.slice('/api'.length);
+    return `${trimmedBase}${suffix}`;
+  }
+
+  const normalized = internalApiPath.startsWith('/') ? internalApiPath : `/${internalApiPath}`;
+  return `${trimmedBase}${normalized}`;
+}
+
+export async function descargarRecursoAdjunto(
+  url: string,
+  signal?: AbortSignal,
+): Promise<{ blob: Blob; contentType: string }> {
+  const response = await fetch(resolveInternalResourceUrl(url), {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new HttpClientError(
+      `El servidor respondió con código HTTP ${response.status}.`,
+      response.status,
+    );
+  }
+
+  const blob = await response.blob();
+  const contentType = response.headers.get('content-type') ?? blob.type ?? 'application/octet-stream';
+  return { blob, contentType };
 }

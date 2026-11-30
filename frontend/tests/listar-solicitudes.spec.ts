@@ -123,6 +123,12 @@ async function setupV04Routes(
       count: number,
       items: MockListadoItem[],
     ) => Promise<void> | void;
+    onGetDetalle?: (
+      route: Route,
+      folio: string | null,
+      count: number,
+      items: MockListadoItem[],
+    ) => Promise<void> | void;
     onCatalogos?: (route: Route, count: number) => Promise<void> | void;
   } = {},
 ) {
@@ -132,6 +138,7 @@ async function setupV04Routes(
     onGetSolicitudes,
     onDeleteSolicitud,
     onGetEdicion,
+    onGetDetalle,
     onCatalogos,
   } = options;
 
@@ -141,6 +148,7 @@ async function setupV04Routes(
   let getListCount = 0;
   let deleteCount = 0;
   let getEdicionCount = 0;
+  let getDetalleCount = 0;
   let catalogosCount = 0;
   const seenListUrls: URL[] = [];
 
@@ -180,6 +188,90 @@ async function setupV04Routes(
       catalogosCount += 1;
       if (onCatalogos) return onCatalogos(route, catalogosCount);
       return route.fulfill({ json: MOCK_CATALOGOS });
+    }
+
+    if (path === '/api/solicitudes/detalle' && req.method() === 'GET') {
+      getDetalleCount += 1;
+      const folioParam = url.searchParams.get('folio');
+      if (onGetDetalle) {
+        return onGetDetalle(route, folioParam, getDetalleCount, store);
+      }
+      const found = store.find((item) => item.folio === folioParam);
+      if (!found) {
+        return route.fulfill({ status: 404, json: { title: 'Not Found' } });
+      }
+      const normalizedEtag = found.version.startsWith('"')
+        ? found.version
+        : `"${found.version}"`;
+      const medioNombre =
+        MOCK_CATALOGOS.mediosEntrega.find((m) => m.codigo === found.medioEntrega)?.nombre ??
+        found.medioEntrega;
+      const estatusEfectivoNombre =
+        MOCK_CATALOGOS.estatusEntrega.find((e) => e.codigo === found.estatusEfectivo)
+          ?.nombre ?? found.estatusEfectivo;
+      const estatusEntrega =
+        found.estatusEfectivo === 'Entregada' ? 'Entregada' : 'EnProceso';
+      const estatusEntregaNombre =
+        estatusEntrega === 'Entregada' ? 'Entregada' : 'En proceso';
+      const tieneAcuse = found.estatusEfectivo === 'Entregada';
+
+      return route.fulfill({
+        status: 200,
+        headers: { ETag: normalizedEtag },
+        json: {
+          id: found.id,
+          folio: found.folio,
+          esFolioAutomatico: false,
+          asunto: found.asunto,
+          areaReceptoraId: 'direccion-obras-publicas',
+          areaReceptora: found.areaReceptora,
+          medioEntrega: found.medioEntrega,
+          medioEntregaNombre: medioNombre,
+          estatusEntrega,
+          estatusEntregaNombre,
+          estatusEfectivo: found.estatusEfectivo,
+          estatusEfectivoNombre,
+          tipoSolicitud: 'Informacion',
+          tipoSolicitudNombre: 'Información',
+          tipoEvidencia: 'Carpeta',
+          tipoEvidenciaNombre: 'Carpeta',
+          tieneAcuse,
+          tipoAcuse: tieneAcuse ? 'Sello' : 'NoAplica',
+          tipoAcuseNombre: tieneAcuse ? 'Sello' : 'No aplica',
+          fechaEntrega: found.fechaEntrega,
+          horaEntrega: '10:30',
+          fechaVencimiento: found.fechaVencimiento,
+          diasRestantes: found.diasRestantes,
+          creadoEnUtc: '2025-06-10T16:30:00Z',
+          version: found.version.replace(/^"+|"+$/g, ''),
+          disponibilidad: {
+            observaciones: false,
+            enlaceEvidencia: false,
+            detalleAcuse: false,
+            respuesta: false,
+            amparo: false,
+            archivosAdjuntos: false,
+          },
+          observaciones: null,
+          enlaceEvidencia: null,
+          archivoAcuseNombre: null,
+          archivoAcuseUrl: null,
+          fechaAcuse: null,
+          respuesta: null,
+          historial: [
+            {
+              id: `hist-${found.id}-1`,
+              tipo: 'Registrado',
+              titulo: 'Solicitud registrada en el sistema',
+              detalle: `Entrega documental registrada el ${found.fechaEntrega} a las 10:30.`,
+              ocurridoEnUtc: '2025-06-10T16:30:00Z',
+              actor: 'Sistema',
+            },
+          ],
+          amparo: null,
+          archivosAdjuntos: [],
+        },
+      });
     }
 
     if (path === '/api/solicitudes/edicion' && req.method() === 'GET') {
@@ -352,6 +444,7 @@ async function setupV04Routes(
     getDeleteCount: () => deleteCount,
     getListCount: () => getListCount,
     getEdicionCount: () => getEdicionCount,
+    getDetalleCount: () => getDetalleCount,
   };
 }
 
@@ -366,6 +459,7 @@ test('autorización en /admin/solicitudes y /admin/solicitudes/:folio: anónimo 
   await page.goto(`/admin/solicitudes/${encodeURIComponent('00045-A/2026')}`);
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect(anonCtx.getEdicionCount()).toBe(0);
+  expect(anonCtx.getDetalleCount()).toBe(0);
 
   await page.unrouteAll();
   const consultaCtx = await setupV04Routes(page, { roles: ['Consulta'] });
@@ -377,6 +471,7 @@ test('autorización en /admin/solicitudes y /admin/solicitudes/:folio: anónimo 
   await page.goto(`/admin/solicitudes/${encodeURIComponent('00045-A/2026')}`);
   await expect(page.getByRole('heading', { name: 'Acceso denegado' })).toBeVisible();
   expect(consultaCtx.getEdicionCount()).toBe(0);
+  expect(consultaCtx.getDetalleCount()).toBe(0);
 });
 
 test('carga skeleton de 6 filas, prefers-reduced-motion y renderizado completo de columnas, medios legibles, estatus y guion en Entregada', async ({
@@ -734,15 +829,15 @@ test('estados vacíos: sin solicitudes registradas vs sin coincidencias, y naveg
   await expect(
     page.getByRole('heading', { name: 'Detalle de solicitud', level: 1 }),
   ).toBeVisible();
-  await expect(
-    page.getByText('Construcción de guarniciones y banquetas en colonia centro'),
-  ).toBeVisible();
-  await expect(page.locator('.v04-estatus-badge')).toHaveText('Entregada');
-  await expect(page.locator('.v04-dias-dash')).toHaveText('—');
+  await expect(page.getByTestId('detalle-resumen-strip')).toContainText(
+    'Construcción de guarniciones y banquetas en colonia centro',
+  );
+  await expect(page.locator('.v04-estatus-badge').first()).toHaveText('Entregada');
+  await expect(page.locator('.v04-dias-dash').first()).toHaveText('—');
   // Solo lectura: no debe haber botón Guardar cambios ni inputs editables
   await expect(page.getByRole('button', { name: /Guardar/i })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Volver al listado' }).click();
+  await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/solicitudes$/);
 
   // Acción Editar -> /admin/solicitudes/:folio/editar
@@ -750,12 +845,12 @@ test('estados vacíos: sin solicitudes registradas vs sin coincidencias, y naveg
   await expect(page).toHaveURL(/\/admin\/solicitudes\/00045-A%2F2026\/editar$/);
 });
 
-test('vista de consulta mínima (/admin/solicitudes/:folio): estados 404 y B-04 con Reintentar', async ({
+test('vista de consulta V07 (/admin/solicitudes/:folio): estados 404 y B-04 con Reintentar', async ({
   page,
 }) => {
   let shouldFail503 = true;
   await setupV04Routes(page, {
-    onGetEdicion: (route, folio) => {
+    onGetDetalle: (route, folio) => {
       if (folio === 'NO-EXISTE-999') {
         return route.fulfill({ status: 404, json: { title: 'Not Found' } });
       }
@@ -768,19 +863,46 @@ test('vista de consulta mínima (/admin/solicitudes/:folio): estados 404 y B-04 
         json: {
           id: 'sol-001',
           folio: 'SOL-2025-001',
-          fechaEntrega: '2025-06-10',
-          horaEntrega: '09:00',
-          areaReceptoraId: 'direccion-obras-publicas',
+          esFolioAutomatico: false,
           asunto: 'Rehabilitación de pavimento hidráulico',
+          areaReceptoraId: 'direccion-obras-publicas',
+          areaReceptora: 'Dirección de Obras Públicas',
           medioEntrega: 'Digital',
+          medioEntregaNombre: 'Digital',
           estatusEntrega: 'EnProceso',
+          estatusEntregaNombre: 'En proceso',
+          estatusEfectivo: 'EnProceso',
+          estatusEfectivoNombre: 'En proceso',
           tipoSolicitud: 'Informacion',
+          tipoSolicitudNombre: 'Información',
           tipoEvidencia: 'Carpeta',
+          tipoEvidenciaNombre: 'Carpeta',
           tieneAcuse: false,
           tipoAcuse: 'NoAplica',
+          tipoAcuseNombre: 'No aplica',
+          fechaEntrega: '2025-06-10',
+          horaEntrega: '09:00',
           fechaVencimiento: '2025-06-30',
           diasRestantes: 13,
-          estatusEfectivo: 'EnProceso',
+          creadoEnUtc: '2025-06-10T15:00:00Z',
+          version: 'ver-001-a',
+          disponibilidad: {
+            observaciones: false,
+            enlaceEvidencia: false,
+            detalleAcuse: false,
+            respuesta: false,
+            amparo: false,
+            archivosAdjuntos: false,
+          },
+          observaciones: null,
+          enlaceEvidencia: null,
+          archivoAcuseNombre: null,
+          archivoAcuseUrl: null,
+          fechaAcuse: null,
+          respuesta: null,
+          historial: [],
+          amparo: null,
+          archivosAdjuntos: [],
         },
       });
     },
@@ -789,15 +911,17 @@ test('vista de consulta mínima (/admin/solicitudes/:folio): estados 404 y B-04 
   await page.goto('/admin/solicitudes/NO-EXISTE-999');
   await expect(page.getByTestId('detalle-not-found')).toBeVisible();
   await expect(page.getByText('Solicitud no disponible')).toBeVisible();
-  await page.getByRole('button', { name: 'Volver al listado' }).click();
+  await page.getByRole('button', { name: 'Volver a la lista' }).click();
   await expect(page).toHaveURL(/\/admin\/solicitudes$/);
 
   await page.goto('/admin/solicitudes/SOL-2025-001');
-  await expect(page.getByRole('alert')).toContainText('No se pudo cargar la solicitud.');
+  await expect(page.getByRole('alert')).toContainText('No se pudo cargar el detalle');
   shouldFail503 = false;
   await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByText('Rehabilitación de pavimento hidráulico')).toBeVisible();
-  await expect(page.locator('.v04-dias-chip.is-green')).toHaveText('13 días');
+  await expect(page.getByTestId('detalle-resumen-strip')).toContainText(
+    'Rehabilitación de pavimento hidráulico',
+  );
+  await expect(page.locator('.v04-dias-chip.is-green').first()).toHaveText('13 días');
 });
 
 test('modal M-04: Cancelar, Escape, estado ocupado, eliminación 204 con If-Match strong ETag, toast y retroceso de página vacía', async ({

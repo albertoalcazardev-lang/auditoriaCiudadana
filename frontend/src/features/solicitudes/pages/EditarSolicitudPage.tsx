@@ -70,6 +70,7 @@ function EditarSolicitudWorkspace({
           mode="updated"
           confirmacion={vm.confirmacion}
           onSeguirEditando={vm.continueEditing}
+          onVolverDetalle={vm.canVolverAlDetalle ? vm.confirmExitToDetalle : undefined}
           onVolverPanel={vm.confirmExitToDashboard}
         />
       ) : (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { HttpClientError } from '../../../core/api/httpClient';
 import { clearCsrfToken } from '../../auth/api/authApi';
 import { sessionKey } from '../../auth/hooks/useSessionViewModel';
@@ -9,6 +9,10 @@ import {
   fetchSolicitudesCatalogos,
   obtenerSolicitudParaEdicion,
 } from '../api/solicitudesApi';
+import {
+  sanitizeFromDetallePath,
+  sanitizeFromListadoPath,
+} from './solicitudesDetalleUtils';
 import type {
   ActualizarSolicitudPayload,
   EditarSolicitudModalState,
@@ -65,7 +69,15 @@ export type InitialLoadErrorType = 'none' | 'b04' | 'unauthorized' | 'forbidden'
 
 export function useEditarSolicitudViewModel(routeFolio: string) {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
+
+  const routeNavigationState = (location.state ?? null) as {
+    fromDetalle?: unknown;
+    fromListado?: unknown;
+  } | null;
+  const fromDetalle = sanitizeFromDetallePath(routeNavigationState?.fromDetalle);
+  const fromListado = sanitizeFromListadoPath(routeNavigationState?.fromListado);
 
   const [activeRouteFolio, setActiveRouteFolio] = useState(routeFolio);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -116,9 +128,9 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
   const isSubmittingRef = useRef(false);
   const reloadSeqRef = useRef(0);
   const allowExitRef = useRef(false);
-  const pendingExitDestinationRef = useRef<'/admin/dashboard' | '/admin/solicitudes'>(
-    '/admin/dashboard',
-  );
+  const pendingExitDestinationRef = useRef<
+    '/admin/dashboard' | '/admin/solicitudes' | 'detalle'
+  >(fromDetalle ? 'detalle' : '/admin/dashboard');
   const fieldRefs = useRef<Partial<Record<SolicitudEditableFieldName, HTMLElement | null>>>({});
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
@@ -479,6 +491,7 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
             queryClient.setQueryData(['solicitudes', 'edicion', routeFolio], snapshot);
           }
         }
+        queryClient.removeQueries({ queryKey: ['solicitudes', 'detalle'] });
 
         const resumen = buildSolicitudConfirmacionResumen(
           {
@@ -700,6 +713,7 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
       if (routeFolio !== snapshot.solicitud.folio) {
         queryClient.setQueryData(['solicitudes', 'edicion', routeFolio], snapshot);
       }
+      queryClient.removeQueries({ queryKey: ['solicitudes', 'detalle'] });
 
       showToast('info', 'Datos actualizados a la versión vigente');
     } catch (error) {
@@ -730,13 +744,13 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
 
   const requestCancel = useCallback(() => {
     if (submitStatus === 'submitting' || isReloadingDatos) return;
-    pendingExitDestinationRef.current = '/admin/dashboard';
+    pendingExitDestinationRef.current = fromDetalle ? 'detalle' : '/admin/dashboard';
     if (submitStatus === 'uncertain') {
       setModalState('confirm-uncertain-exit');
       return;
     }
     setModalState('confirm-discard');
-  }, [isReloadingDatos, submitStatus]);
+  }, [fromDetalle, isReloadingDatos, submitStatus]);
 
   const requestExitToDashboard = useCallback(() => {
     if (submitStatus === 'submitting' || isReloadingDatos) return;
@@ -771,17 +785,23 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
   }, [isDirty, isReloadingDatos, navigate, submitStatus]);
 
   const closeDiscardModal = useCallback(() => {
-    pendingExitDestinationRef.current = '/admin/dashboard';
+    pendingExitDestinationRef.current = fromDetalle ? 'detalle' : '/admin/dashboard';
     setModalState('none');
-  }, []);
+  }, [fromDetalle]);
 
   const confirmDiscardExit = useCallback(() => {
     const destination = pendingExitDestinationRef.current;
-    pendingExitDestinationRef.current = '/admin/dashboard';
+    pendingExitDestinationRef.current = fromDetalle ? 'detalle' : '/admin/dashboard';
     allowExitRef.current = true;
     setModalState('none');
-    navigate(destination);
-  }, [navigate]);
+    if (destination === 'detalle' && fromDetalle) {
+      navigate(fromDetalle, {
+        state: fromListado ? { fromListado } : undefined,
+      });
+      return;
+    }
+    navigate(destination === 'detalle' ? '/admin/dashboard' : destination);
+  }, [fromDetalle, fromListado, navigate]);
 
   const confirmExitToDashboard = useCallback(() => {
     pendingExitDestinationRef.current = '/admin/dashboard';
@@ -789,6 +809,16 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
     setModalState('none');
     navigate('/admin/dashboard');
   }, [navigate]);
+
+  const confirmExitToDetalle = useCallback(() => {
+    if (!fromDetalle) return;
+    pendingExitDestinationRef.current = '/admin/dashboard';
+    allowExitRef.current = true;
+    setModalState('none');
+    navigate(fromDetalle, {
+      state: fromListado ? { fromListado } : undefined,
+    });
+  }, [fromDetalle, fromListado, navigate]);
 
   const continueEditing = useCallback(() => {
     dismissToast();
@@ -799,6 +829,7 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
 
   return {
     folioReal,
+    canVolverAlDetalle: Boolean(fromDetalle),
     catalogos: catalogosQuery.data,
     isPreloading,
     isHydrated,
@@ -841,6 +872,7 @@ export function useEditarSolicitudViewModel(routeFolio: string) {
     closeDiscardModal,
     confirmDiscardExit,
     confirmExitToDashboard,
+    confirmExitToDetalle,
     continueEditing,
   };
 }

@@ -10,6 +10,7 @@ using VyTSystems.Application.Solicitudes.Crear;
 using VyTSystems.Application.Solicitudes.Editar;
 using VyTSystems.Application.Solicitudes.Eliminar;
 using VyTSystems.Application.Solicitudes.Listar;
+using VyTSystems.Application.Solicitudes.ObtenerDetalle;
 using VyTSystems.Application.Solicitudes.ObtenerParaEdicion;
 
 namespace VyTSystems.API.Validators.Solicitudes;
@@ -22,6 +23,7 @@ public sealed class SolicitudesValidator(
     IIdempotencyHeaderValidator idempotencyHeaderValidator,
     ISolicitudesContractMapper mapper,
     IValidator<ListarSolicitudesQuery> listarValidator,
+    IValidator<ObtenerDetalleSolicitudQuery> obtenerDetalleValidator,
     IValidator<ObtenerSolicitudParaEdicionQuery> obtenerEdicionValidator,
     IValidator<CrearSolicitudCommand> crearValidator,
     IValidator<EditarSolicitudCommand> editarValidator,
@@ -89,6 +91,32 @@ public sealed class SolicitudesValidator(
         return errors.Count > 0
             ? Result.ValidationFailure<ListarSolicitudesQuery>(errors)
             : Result.Success(listarQuery);
+    }
+
+    public Result<ObtenerDetalleSolicitudQuery> ValidarObtenerDetalle(string? folio) =>
+        ValidarObtenerDetalle(folio, httpContextAccessor.HttpContext?.Request.Query ?? QueryCollection.Empty);
+
+    public Result<ObtenerDetalleSolicitudQuery> ValidarObtenerDetalle(
+        string? folio,
+        IQueryCollection query)
+    {
+        if (!queryParameterValidator.TryReadSingle(
+                query,
+                "folio",
+                folio,
+                out var resolvedFolio,
+                out var duplicateError,
+                propertyNameOverride: nameof(ObtenerDetalleSolicitudQuery.Folio)))
+        {
+            return Result.ValidationFailure<ObtenerDetalleSolicitudQuery>([duplicateError!]);
+        }
+
+        var detalleQuery = mapper.ToObtenerDetalleQuery(resolvedFolio);
+        var validationResult = obtenerDetalleValidator.Validate(detalleQuery);
+
+        return validationResult.IsValid
+            ? Result.Success(detalleQuery)
+            : Result.ValidationFailure<ObtenerDetalleSolicitudQuery>(validationResult.Errors.ToValidationErrors());
     }
 
     public Result<ObtenerSolicitudParaEdicionQuery> ValidarObtenerParaEdicion(string? folio) =>

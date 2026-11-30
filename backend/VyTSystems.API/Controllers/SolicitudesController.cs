@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VyTSystems.API.Contracts.Solicitudes;
+using VyTSystems.API.Contracts.Solicitudes.Detalle;
 using VyTSystems.API.Extensions;
 using VyTSystems.API.Filters;
 using VyTSystems.API.Orchestrators.Solicitudes;
@@ -38,6 +39,22 @@ public sealed class SolicitudesController(ISolicitudesOrchestrator orchestrator)
     {
         var result = await orchestrator.ObtenerCatalogosAsync(cancellationToken);
         return this.ToActionResult(result);
+    }
+
+    [HttpGet("detalle")]
+    [ProducesResponseType<SolicitudDetalleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ObtenerDetalle(
+        [FromQuery] string? folio,
+        CancellationToken cancellationToken)
+    {
+        var result = await orchestrator.ObtenerDetalleAsync(folio, cancellationToken);
+        return this.ToActionResultWithETag(result);
     }
 
     [HttpGet("edicion")]
