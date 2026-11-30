@@ -1,10 +1,16 @@
-import { AlertCircle, ArrowLeft, FileSearch, Hash, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileX, Pencil, RefreshCw } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AdminShell } from '../../../shared/components/AdminShell';
 import { authMessage } from '../../auth/hooks/authMessage';
 import { useSessionViewModel } from '../../auth/hooks/useSessionViewModel';
 import { loginVariants } from '../../auth/loginVariants';
 import { accessRoles, type Session } from '../../auth/types/auth.types';
+import { DetalleAmparoApelacionesSeccion } from '../components/DetalleAmparoApelacionesSeccion';
+import { DetalleArchivosAdjuntosTabla } from '../components/DetalleArchivosAdjuntosTabla';
+import { DetalleRespuestaSeguimientoRow } from '../components/DetalleRespuestaSeguimientoRow';
+import { DetalleResumenStrip } from '../components/DetalleResumenStrip';
+import { DetalleSolicitudSeccion } from '../components/DetalleSolicitudSeccion';
+import { DetalleSolicitudSkeleton } from '../components/DetalleSolicitudSkeleton';
 import { useDetalleSolicitudViewModel } from '../hooks/useDetalleSolicitudViewModel';
 import '../solicitudes.css';
 
@@ -14,17 +20,6 @@ interface LogoutAction {
   error: unknown;
   mutate: () => void;
 }
-
-const DETALLE_SKELETON_ITEMS = [
-  'Folio',
-  'Estatus',
-  'Fecha y hora de entrega',
-  'Plazo de vencimiento',
-  'Días restantes',
-  'Medio de entrega',
-  'Área o dependencia receptora',
-  'Asunto corto',
-] as const;
 
 function DetalleSolicitudWorkspace({
   session,
@@ -36,23 +31,61 @@ function DetalleSolicitudWorkspace({
   logout: LogoutAction;
 }) {
   const vm = useDetalleSolicitudViewModel(folio);
+  const showEditButton = !vm.isNotFound && vm.loadErrorType === 'none';
 
   return (
     <AdminShell
       session={session}
       title="Detalle de solicitud"
       breadcrumbParent="Solicitudes"
-      breadcrumbCurrent={vm.folioTitle}
+      breadcrumbCurrent="Ver solicitud"
       onNavigateDashboard={vm.irADashboard}
-      onNavigateSolicitudes={vm.volverAlListado}
+      onNavigateSolicitudes={vm.irASolicitudesMenu}
       logout={logout}
     >
-      <section className="solicitud-card" aria-labelledby="detalle-solicitud-titulo">
+      <div className="v07-workspace">
+        {/* Barra de acciones superior */}
+        <div className="v07-action-bar" data-testid="detalle-action-bar">
+          <p className="v07-action-subtitle">
+            Consulta la información registrada de la solicitud.
+          </p>
+
+          <div className="v07-action-buttons">
+            <button
+              type="button"
+              className="solicitud-btn solicitud-btn-secondary"
+              onClick={vm.volver}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Volver</span>
+            </button>
+
+            {showEditButton && (
+              <button
+                type="button"
+                className="solicitud-btn solicitud-btn-primary"
+                disabled={vm.isLoading || !vm.detalle}
+                onClick={vm.irAEditar}
+              >
+                <Pencil size={16} aria-hidden="true" />
+                <span>Editar</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Estado de error transitorio B-04 */}
         {vm.loadErrorType === 'b04' && (
-          <div role="alert" className="solicitud-banner solicitud-banner-error">
+          <div
+            role="alert"
+            data-testid="detalle-error-b04"
+            className="solicitud-banner solicitud-banner-error"
+          >
             <div className="solicitud-banner-content">
               <AlertCircle size={18} aria-hidden="true" />
-              <span>No se pudo cargar la solicitud.</span>
+              <span>
+                No se pudo cargar el detalle. Verifica tu conexión e inténtalo nuevamente.
+              </span>
             </div>
             <button
               type="button"
@@ -60,7 +93,7 @@ function DetalleSolicitudWorkspace({
               onClick={vm.retryLoad}
             >
               <RefreshCw size={15} aria-hidden="true" />
-              Reintentar
+              <span>Reintentar</span>
             </button>
           </div>
         )}
@@ -83,136 +116,75 @@ function DetalleSolicitudWorkspace({
           </div>
         )}
 
-        <div className="solicitud-card-header">
-          <h2 id="detalle-solicitud-titulo" className="solicitud-card-title">
-            Información de la solicitud
-          </h2>
-          <span className="solicitud-folio-chip-immutable">
-            <Hash size={14} aria-hidden="true" />
-            <span>{`Folio ${vm.folioTitle}`}</span>
-          </span>
-        </div>
-
+        {/* Skeleton de carga */}
         {vm.isLoading && (
-          <div
-            role="status"
-            aria-busy="true"
-            aria-label="Cargando detalle de solicitud"
-            className="solicitud-grid"
-          >
-            {DETALLE_SKELETON_ITEMS.map((label) => (
-              <div key={label} className="solicitud-field">
-                <span className="solicitud-label">{label}</span>
-                <div
-                  data-testid="detalle-skeleton-control"
-                  className="solicitud-skeleton-control"
-                />
-              </div>
-            ))}
-          </div>
+          <DetalleSolicitudSkeleton isMobileViewport={vm.isMobileViewport} />
         )}
 
+        {/* Folio no disponible (404 / 410) */}
         {vm.isNotFound && (
-          <div className="v04-empty-state" data-testid="detalle-not-found">
-            <div className="v04-empty-icon" aria-hidden="true">
-              <FileSearch size={26} />
+          <section
+            className="v07-not-found-card"
+            data-testid="detalle-not-found"
+            aria-labelledby="detalle-not-found-title"
+          >
+            <div className="v07-not-found-icon" aria-hidden="true">
+              <FileX size={28} />
             </div>
-            <h3 className="v04-empty-title">Solicitud no disponible</h3>
-            <p className="v04-empty-text">
-              {`La solicitud ${vm.folioTitle} no existe o fue eliminada.`}
+            <h2 id="detalle-not-found-title" className="v07-not-found-title">
+              Solicitud no disponible
+            </h2>
+            <p className="v07-not-found-text">
+              {`El folio ${vm.folioTitle} no existe, fue eliminado o no se pudo recuperar.`}
             </p>
-          </div>
-        )}
-
-        {vm.detalle && (
-          <dl className="solicitud-summary-grid">
-            <div className="solicitud-summary-item">
-              <dt>Folio</dt>
-              <dd>{vm.detalle.folio}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Estatus</dt>
-              <dd>
-                <span className={`v04-estatus-badge is-${vm.detalle.estatusModifier}`}>
-                  {vm.detalle.estatusLabel}
-                </span>
-              </dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Fecha y hora de entrega</dt>
-              <dd>{`${vm.detalle.fechaEntregaFormatted} ${vm.detalle.horaEntrega}`}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Plazo de vencimiento</dt>
-              <dd>{vm.detalle.fechaVencimientoFormatted}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Días restantes</dt>
-              <dd>
-                {vm.detalle.isEntregada ? (
-                  <span className="v04-dias-dash">—</span>
-                ) : (
-                  <span className={`v04-dias-chip is-${vm.detalle.diasModifier}`}>
-                    {vm.detalle.diasLabel}
-                  </span>
-                )}
-              </dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Medio de entrega</dt>
-              <dd>{vm.detalle.medioEntregaNombre}</dd>
-            </div>
-
-            <div className="solicitud-summary-item solicitud-col-full">
-              <dt>Área o dependencia receptora</dt>
-              <dd>{vm.detalle.areaReceptoraNombre}</dd>
-            </div>
-
-            <div className="solicitud-summary-item solicitud-col-full">
-              <dt>Asunto corto</dt>
-              <dd>{vm.detalle.asunto}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Tipo de solicitud</dt>
-              <dd>{vm.detalle.tipoSolicitudNombre}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Evidencia que se lleva a cabo</dt>
-              <dd>{vm.detalle.tipoEvidenciaNombre}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>¿Tiene acuse?</dt>
-              <dd>{vm.detalle.tieneAcuseTexto}</dd>
-            </div>
-
-            <div className="solicitud-summary-item">
-              <dt>Tipo de acuse</dt>
-              <dd>{vm.detalle.tipoAcuseNombre}</dd>
-            </div>
-          </dl>
-        )}
-
-        <div className="solicitud-actions-bar">
-          <div className="solicitud-actions-buttons">
             <button
               type="button"
-              className="solicitud-btn solicitud-btn-secondary"
-              onClick={vm.volverAlListado}
+              className="solicitud-btn solicitud-btn-primary"
+              onClick={vm.volver}
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              Volver al listado
+              <span>Volver a la lista</span>
             </button>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
+
+        {/* Contenido completo de V07 */}
+        {vm.detalle && (
+          <>
+            <DetalleResumenStrip detalle={vm.detalle} />
+
+            <DetalleSolicitudSeccion
+              detalle={vm.detalle}
+              acuseActionError={vm.acuseActionError}
+              isAcuseBusy={vm.isAcuseBusy}
+              registerAcuseControlRef={vm.registerAcuseControlRef}
+              onOpenAcuse={(fromRetry) => void vm.handleOpenAcuse(fromRetry)}
+            />
+
+            <DetalleRespuestaSeguimientoRow
+              respuesta={vm.detalle.raw.respuesta}
+              historial={vm.detalle.raw.historial}
+              disponibilidad={vm.detalle.raw.disponibilidad}
+            />
+
+            <DetalleAmparoApelacionesSeccion
+              amparo={vm.detalle.raw.amparo}
+              disponibilidad={vm.detalle.raw.disponibilidad}
+            />
+
+            <DetalleArchivosAdjuntosTabla
+              archivos={vm.detalle.raw.archivosAdjuntos}
+              disponibilidad={vm.detalle.raw.disponibilidad}
+              isMobileViewport={vm.isMobileViewport}
+              adjuntoErrors={vm.adjuntoErrors}
+              adjuntoBusyId={vm.adjuntoBusyId}
+              registerAdjuntoControlRef={vm.registerAdjuntoControlRef}
+              onAdjuntoAction={vm.handleAdjuntoAction}
+              onRetryAdjunto={vm.retryAdjuntoAction}
+            />
+          </>
+        )}
+      </div>
     </AdminShell>
   );
 }
@@ -222,16 +194,30 @@ export function DetalleSolicitudPage() {
   const { session, logout } = useSessionViewModel();
 
   if (session.isPending) {
-    return <main role="status">Comprobando sesión…</main>;
+    return (
+      <main role="status" className="app-status-screen">
+        <div className="app-status-card">
+          <p>Comprobando sesión…</p>
+        </div>
+      </main>
+    );
   }
 
   if (session.isError) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-6 py-12">
-        <p role="alert">{authMessage(session.error)}</p>
-        <button type="button" onClick={() => void session.refetch()}>
-          Volver a comprobar la sesión
-        </button>
+      <main className="app-status-screen">
+        <div className="app-status-card">
+          <p role="alert">{authMessage(session.error)}</p>
+          <div className="app-status-actions">
+            <button
+              type="button"
+              className="app-status-btn app-status-btn-primary"
+              onClick={() => void session.refetch()}
+            >
+              Volver a comprobar la sesión
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
@@ -243,16 +229,30 @@ export function DetalleSolicitudPage() {
   const isAdmin = session.data.roles.includes(accessRoles.admin);
   if (!isAdmin) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-6 py-12">
-        <h1>Acceso denegado</h1>
-        <p>Tu sesión no tiene permiso para esta sección.</p>
-        {session.data.roles.includes(accessRoles.consulta) && (
-          <Link to={loginVariants.consulta.destination}>Ir a mi panel</Link>
-        )}
-        {logout.isError && <p role="alert">{authMessage(logout.error)}</p>}
-        <button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>
-          {logout.isPending ? 'Cerrando sesión…' : 'Cerrar sesión'}
-        </button>
+      <main className="app-status-screen">
+        <div className="app-status-card">
+          <h1>Acceso denegado</h1>
+          <p>Tu sesión no tiene permiso para esta sección.</p>
+          {logout.isError && <p role="alert">{authMessage(logout.error)}</p>}
+          <div className="app-status-actions">
+            {session.data.roles.includes(accessRoles.consulta) && (
+              <Link
+                to={loginVariants.consulta.destination}
+                className="app-status-link-btn app-status-link-btn-primary"
+              >
+                Ir a mi panel
+              </Link>
+            )}
+            <button
+              type="button"
+              className="app-status-btn app-status-btn-secondary"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              {logout.isPending ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            </button>
+          </div>
+        </div>
       </main>
     );
   }

@@ -1,6 +1,6 @@
 using MapsterMapper;
 using VyTSystems.Application;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Application.Common.Mapping;
 using VyTSystems.Application.Common.Results;
 using VyTSystems.Application.Solicitudes.Listar;

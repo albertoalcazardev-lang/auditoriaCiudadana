@@ -1,1 +1,159 @@
 @import 'tailwindcss';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body,
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  touch-action: manipulation;
+}
+
+/* Pantallas globales de bienvenida, carga de sesión, error y acceso restringido */
+.app-status-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background-color: #f2f6fd;
+  color: #111827;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+.app-status-card {
+  width: min(100%, 480px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px;
+  background-color: #ffffff;
+  border: 1px solid #e4e8f0;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(15, 30, 74, 0.06);
+}
+
+.app-status-card h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.app-status-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5b6475;
+  overflow-wrap: anywhere;
+}
+
+.app-status-card p[role='alert'] {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.app-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.app-status-btn,
+.app-status-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.app-status-btn-primary,
+.app-status-link-btn-primary {
+  background-color: #1d4ed8;
+  border: 1px solid transparent;
+  color: #ffffff;
+}
+
+.app-status-btn-primary:hover:not(:disabled),
+.app-status-link-btn-primary:hover {
+  background-color: #1e40af;
+}
+
+.app-status-btn-secondary,
+.app-status-link-btn-secondary {
+  background-color: #ffffff;
+  border: 1px solid #d0d6e2;
+  color: #111827;
+}
+
+.app-status-btn-secondary:hover:not(:disabled),
+.app-status-link-btn-secondary:hover {
+  background-color: #f8fafc;
+  border-color: #9aa3b2;
+}
+
+.app-status-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .app-status-card {
+    padding: 24px 18px;
+  }
+
+  .app-status-card h1 {
+    font-size: 20px;
+  }
+
+  .app-status-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-status-btn,
+  .app-status-link-btn {
+    width: 100%;
+  }
+}

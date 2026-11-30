@@ -79,7 +79,31 @@ export function AdminShell({
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const desktopMedia = window.matchMedia('(min-width: 769px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setDrawerOpen(false);
+      }
+    };
+
+    if (typeof desktopMedia.addEventListener === 'function') {
+      desktopMedia.addEventListener('change', handleViewportChange);
+      return () => desktopMedia.removeEventListener('change', handleViewportChange);
+    }
+
+    desktopMedia.addListener(handleViewportChange);
+    return () => desktopMedia.removeListener(handleViewportChange);
+  }, []);
+
+  useEffect(() => {
     if (!drawerOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     const frameId = requestAnimationFrame(() => {
       if (closeButtonRef.current && closeButtonRef.current.offsetParent !== null) {
@@ -122,6 +146,7 @@ export function AdminShell({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       cancelAnimationFrame(frameId);
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -264,7 +289,7 @@ export function AdminShell({
             </div>
           </div>
 
-          <div className="admin-user-chip">
+          <div className="admin-user-chip" title={`${session.userName} · Administrador`}>
             <span className="admin-user-avatar" aria-hidden="true">
               <User size={17} />
             </span>

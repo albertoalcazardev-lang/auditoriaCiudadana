@@ -1,8 +1,9 @@
 using MapsterMapper;
 using MediatR;
-using VyTSystems.Application.Abstractions.Persistence;
 using VyTSystems.Application.Common.Results;
+using VyTSystems.Application.Solicitudes.Common;
 using VyTSystems.Domain.Enums;
+using VyTSystems.Domain.Repositories;
 
 namespace VyTSystems.Application.Solicitudes.Catalogos;
 
@@ -16,37 +17,37 @@ public sealed class ObtenerCatalogosSolicitudHandler(
 {
     private static readonly IReadOnlyList<CatalogoOpcionDto> MediosEntregaOpciones =
     [
-        new(nameof(MedioEntrega.Digital), "Digital"),
-        new(nameof(MedioEntrega.Impreso), "Impreso"),
-        new(nameof(MedioEntrega.PortalWeb), "Portal web"),
-        new(nameof(MedioEntrega.CorreoElectronico), "Correo electrónico")
+        new(nameof(MedioEntrega.Digital), SolicitudCatalogoLabels.ObtenerNombre(MedioEntrega.Digital)),
+        new(nameof(MedioEntrega.Impreso), SolicitudCatalogoLabels.ObtenerNombre(MedioEntrega.Impreso)),
+        new(nameof(MedioEntrega.PortalWeb), SolicitudCatalogoLabels.ObtenerNombre(MedioEntrega.PortalWeb)),
+        new(nameof(MedioEntrega.CorreoElectronico), SolicitudCatalogoLabels.ObtenerNombre(MedioEntrega.CorreoElectronico))
     ];
 
     private static readonly IReadOnlyList<CatalogoOpcionDto> EstatusEntregaOpciones =
     [
-        new(nameof(EstatusEntrega.EnProceso), "En proceso"),
-        new(nameof(EstatusEntrega.Entregada), "Entregada")
+        new(nameof(EstatusEntrega.EnProceso), SolicitudCatalogoLabels.ObtenerNombre(EstatusEntrega.EnProceso)),
+        new(nameof(EstatusEntrega.Entregada), SolicitudCatalogoLabels.ObtenerNombre(EstatusEntrega.Entregada))
     ];
 
     private static readonly IReadOnlyList<CatalogoOpcionDto> TiposSolicitudOpciones =
     [
-        new(nameof(TipoSolicitud.Informacion), "Información"),
-        new(nameof(TipoSolicitud.Aclaracion), "Aclaración"),
-        new(nameof(TipoSolicitud.Otro), "Otro")
+        new(nameof(TipoSolicitud.Informacion), SolicitudCatalogoLabels.ObtenerNombre(TipoSolicitud.Informacion)),
+        new(nameof(TipoSolicitud.Aclaracion), SolicitudCatalogoLabels.ObtenerNombre(TipoSolicitud.Aclaracion)),
+        new(nameof(TipoSolicitud.Otro), SolicitudCatalogoLabels.ObtenerNombre(TipoSolicitud.Otro))
     ];
 
     private static readonly IReadOnlyList<CatalogoOpcionDto> TiposEvidenciaOpciones =
     [
-        new(nameof(TipoEvidencia.Carpeta), "Carpeta"),
-        new(nameof(TipoEvidencia.Link), "Link")
+        new(nameof(TipoEvidencia.Carpeta), SolicitudCatalogoLabels.ObtenerNombre(TipoEvidencia.Carpeta)),
+        new(nameof(TipoEvidencia.Link), SolicitudCatalogoLabels.ObtenerNombre(TipoEvidencia.Link))
     ];
 
     private static readonly IReadOnlyList<CatalogoOpcionDto> TiposAcuseOpciones =
     [
-        new(nameof(TipoAcuse.Sello), "Sello"),
-        new(nameof(TipoAcuse.Folio), "Folio"),
-        new(nameof(TipoAcuse.Electronico), "Electrónico"),
-        new(nameof(TipoAcuse.NoAplica), "No aplica")
+        new(nameof(TipoAcuse.Sello), SolicitudCatalogoLabels.ObtenerNombre(TipoAcuse.Sello)),
+        new(nameof(TipoAcuse.Folio), SolicitudCatalogoLabels.ObtenerNombre(TipoAcuse.Folio)),
+        new(nameof(TipoAcuse.Electronico), SolicitudCatalogoLabels.ObtenerNombre(TipoAcuse.Electronico)),
+        new(nameof(TipoAcuse.NoAplica), SolicitudCatalogoLabels.ObtenerNombre(TipoAcuse.NoAplica))
     ];
 
     public async Task<Result<SolicitudesCatalogosDto>> Handle(

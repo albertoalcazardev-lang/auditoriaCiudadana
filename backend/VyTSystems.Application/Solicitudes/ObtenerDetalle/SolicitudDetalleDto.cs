@@ -1,0 +1,40 @@
+namespace VyTSystems.Application.Solicitudes.ObtenerDetalle;
+
+/// <summary>
+/// Proyección completa de aplicación para la vista administrativa de detalle de una solicitud.
+/// </summary>
+public sealed record SolicitudDetalleDto(
+    Guid Id,
+    string Folio,
+    bool EsFolioAutomatico,
+    string Asunto,
+    Guid AreaReceptoraId,
+    string AreaReceptora,
+    string MedioEntrega,
+    string MedioEntregaNombre,
+    string EstatusEntrega,
+    string EstatusEntregaNombre,
+    string EstatusEfectivo,
+    string EstatusEfectivoNombre,
+    string TipoSolicitud,
+    string TipoSolicitudNombre,
+    string TipoEvidencia,
+    string TipoEvidenciaNombre,
+    bool TieneAcuse,
+    string TipoAcuse,
+    string TipoAcuseNombre,
+    DateOnly FechaEntrega,
+    TimeOnly HoraEntrega,
+    DateOnly FechaVencimiento,
+    int DiasRestantes,
+    DateTimeOffset CreadoEnUtc,
+    SolicitudDetalleDisponibilidadDto Disponibilidad,
+    string? Observaciones,
+    string? EnlaceEvidencia,
+    string? ArchivoAcuseNombre,
+    string? ArchivoAcuseUrl,
+    DateOnly? FechaAcuse,
+    SolicitudRespuestaDetalleDto? Respuesta,
+    IReadOnlyList<SolicitudHistorialEventoDto> Historial,
+    SolicitudAmparoDetalleDto? Amparo,
+    IReadOnlyList<SolicitudArchivoAdjuntoDto> ArchivosAdjuntos);

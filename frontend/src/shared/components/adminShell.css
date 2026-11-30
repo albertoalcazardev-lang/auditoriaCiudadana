@@ -83,8 +83,9 @@
 .admin-sidebar-close {
   display: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
   color: #e2e8f0;
   cursor: pointer;
@@ -98,6 +99,7 @@
 .admin-nav {
   flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -201,6 +203,7 @@
 }
 
 .admin-topbar-left {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -208,6 +211,7 @@
 }
 
 .admin-topbar-heading {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -220,11 +224,15 @@
   font-weight: 700;
   line-height: 1.25;
   color: var(--admin-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-menu-trigger {
   display: none;
   place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
   border: 1px solid var(--admin-border);
@@ -254,13 +262,18 @@
 .admin-breadcrumb-current {
   color: var(--admin-text-secondary);
   font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .admin-user-chip {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
 }
 
 .admin-user-meta {
@@ -268,23 +281,30 @@
   flex-direction: column;
   align-items: flex-start;
   line-height: 1.25;
+  min-width: 0;
 }
 
 .admin-user-role {
   font-size: 12px;
   font-weight: 700;
   color: var(--admin-text);
+  white-space: nowrap;
 }
 
 .admin-user-name {
+  max-width: 100%;
   font-size: 12px;
   font-weight: 400;
   color: var(--admin-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-user-avatar {
   display: grid;
   place-items: center;
+  flex: none;
   width: 34px;
   height: 34px;
   border-radius: 999px;
@@ -294,11 +314,23 @@
 
 .admin-content {
   flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
   padding: 32px;
 }
 
 .admin-backdrop {
   display: none;
+}
+
+@media (min-width: 1680px) {
+  .admin-topbar {
+    padding: 0 40px;
+  }
+
+  .admin-content {
+    padding: 32px 40px;
+  }
 }
 
 @media (max-width: 1280px) {
@@ -334,15 +366,27 @@
   .admin-nav-item,
   .admin-logout-btn {
     justify-content: center;
+    min-height: 44px;
     padding: 8px;
+  }
+
+  .admin-topbar {
+    padding: 0 20px;
+  }
+
+  .admin-content {
+    padding: 24px 20px;
   }
 }
 
 @media (max-width: 768px) {
   .admin-sidebar {
-    width: 260px;
+    width: min(260px, calc(100vw - 48px));
+    max-height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
     transform: translateX(-100%);
     visibility: hidden;
+    overscroll-behavior: contain;
   }
 
   .admin-sidebar.is-open {
@@ -350,8 +394,21 @@
     visibility: visible;
   }
 
+  .admin-sidebar-header {
+    padding: 0 16px;
+  }
+
+  .admin-sidebar-footer {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
   .admin-sidebar-close {
     display: grid;
+  }
+
+  .admin-nav-item,
+  .admin-logout-btn {
+    min-height: 44px;
   }
 
   .admin-main-wrapper {
@@ -359,15 +416,24 @@
   }
 
   .admin-topbar {
-    padding: 0 16px;
+    height: auto;
+    min-height: 64px;
+    gap: 10px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+      8px max(16px, env(safe-area-inset-left, 0px));
   }
 
   .admin-menu-trigger {
     display: grid;
   }
 
+  .admin-user-chip {
+    max-width: 170px;
+  }
+
   .admin-content {
-    padding: 20px 16px 96px;
+    padding: 20px max(16px, env(safe-area-inset-right, 0px))
+      calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   }
 
   .admin-backdrop.is-open {
@@ -376,6 +442,33 @@
     inset: 0;
     z-index: 35;
     background-color: rgba(15, 30, 74, 0.55);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-page-title {
+    font-size: 16px;
+  }
+
+  .admin-user-meta {
+    display: none;
+  }
+
+  .admin-user-avatar {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 359px) {
+  .admin-topbar {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  .admin-content {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
   }
 }
 

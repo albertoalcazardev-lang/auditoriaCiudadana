@@ -3,6 +3,8 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
   min-width: 0;
 }
 
@@ -127,8 +129,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 8px;
   min-height: 112px;
-  height: 112px;
+  height: auto;
   padding: 16px;
   background-color: #ffffff;
   border: 1px solid #e4e8f0;
@@ -875,6 +878,21 @@
   border-radius: 6px 6px 0 0;
 }
 
+/* Responsive >= 1680px: Monitores grandes / QHD / 4K */
+@media (min-width: 1680px) {
+  .dashboard-page {
+    gap: 28px;
+  }
+
+  .dashboard-kpi-grid {
+    gap: 20px;
+  }
+
+  .dashboard-row-grid {
+    gap: 28px;
+  }
+}
+
 /* Responsive <= 1024px: KPI 3+2 y widgets apilados a ancho completo */
 @media (max-width: 1024px) {
   .dashboard-kpi-grid {
@@ -904,10 +922,33 @@
   }
 }
 
+@media (max-width: 1024px) and (min-width: 641px) {
+  .dashboard-donut-body {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .dashboard-donut-legend {
+    max-width: 360px;
+  }
+}
+
 /* Responsive <= 768px: KPI 2 cols (5ta completa) y próximos vencimientos en tarjetas */
 @media (max-width: 768px) {
+  .dashboard-refresh-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dashboard-period-select {
+    font-size: 16px;
+  }
+
   .dashboard-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .dashboard-kpi-grid > :nth-child(1),
@@ -924,6 +965,18 @@
   .dashboard-card {
     padding: 18px 16px;
     min-height: 0;
+  }
+
+  .dashboard-donut-tooltip {
+    max-width: min(280px, calc(100vw - 48px));
+    white-space: normal;
+    text-align: center;
+  }
+
+  .dashboard-area-tooltip {
+    left: 0;
+    right: auto;
+    max-width: 100%;
   }
 
   .dashboard-deadlines-table,
@@ -1001,6 +1054,44 @@
     content: attr(data-label) ': ';
     font-weight: 600;
     color: #5b6475;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-toolbar-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dashboard-toolbar-right,
+  .dashboard-period-wrap,
+  .dashboard-period-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .dashboard-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-kpi-grid > :nth-child(n) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-donut-svg-container {
+    width: 160px;
+    height: 160px;
+  }
+
+  .dashboard-donut-svg {
+    width: 160px;
+    height: 160px;
   }
 }
 

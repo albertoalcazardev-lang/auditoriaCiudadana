@@ -1,9 +1,9 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VyTSystems.API.Contracts.Dashboard;
 using VyTSystems.API.Extensions;
 using VyTSystems.API.Filters;
+using VyTSystems.API.Orchestrators.Dashboard;
 
 namespace VyTSystems.API.Controllers;
 
@@ -11,7 +11,7 @@ namespace VyTSystems.API.Controllers;
 [Route("api/dashboard")]
 [Authorize(Roles = "Administrador")]
 [NoStore]
-public sealed class DashboardController(ISender sender) : ControllerBase
+public sealed class DashboardController(IDashboardOrchestrator orchestrator) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<DashboardResponse>(StatusCodes.Status200OK)]
@@ -24,9 +24,7 @@ public sealed class DashboardController(ISender sender) : ControllerBase
         [FromQuery] string? periodo = null,
         CancellationToken cancellationToken = default)
     {
-        _ = periodo;
-        var query = DashboardContractMappings.ToQuery(Request.Query["periodo"]);
-        var result = await sender.Send(query, cancellationToken);
-        return this.ToActionResult(result, dto => dto.ToResponse());
+        var result = await orchestrator.ObtenerAsync(periodo, cancellationToken);
+        return this.ToActionResult(result);
     }
 }

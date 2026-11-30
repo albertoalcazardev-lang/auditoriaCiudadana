@@ -1,11 +1,10 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VyTSystems.API.Contracts.Solicitudes;
+using VyTSystems.API.Contracts.Solicitudes.Detalle;
 using VyTSystems.API.Extensions;
 using VyTSystems.API.Filters;
-using VyTSystems.API.Services.Authentication;
-using VyTSystems.Application.Solicitudes.Catalogos;
+using VyTSystems.API.Orchestrators.Solicitudes;
 
 namespace VyTSystems.API.Controllers;
 
@@ -13,7 +12,7 @@ namespace VyTSystems.API.Controllers;
 [Route("api/solicitudes")]
 [Authorize(Roles = "Administrador")]
 [NoStore]
-public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionService sessions) : ControllerBase
+public sealed class SolicitudesController(ISolicitudesOrchestrator orchestrator) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<ListadoSolicitudesResponse>(StatusCodes.Status200OK)]
@@ -23,36 +22,11 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Listar(
-        [FromQuery(Name = "q")] string? q,
-        [FromQuery(Name = "ent_d")] string? entD,
-        [FromQuery(Name = "ent_h")] string? entH,
-        [FromQuery(Name = "ven_d")] string? venD,
-        [FromQuery(Name = "ven_h")] string? venH,
-        [FromQuery(Name = "dias")] string? dias,
-        [FromQuery(Name = "dias_min")] string? diasMin,
-        [FromQuery(Name = "dias_max")] string? diasMax,
-        [FromQuery(Name = "sort")] string? sort,
-        [FromQuery(Name = "dir")] string? dir,
-        [FromQuery(Name = "page")] string? page,
-        [FromQuery(Name = "size")] string? size,
+        [FromQuery] ListarSolicitudesRequest request,
         CancellationToken cancellationToken)
     {
-        var query = SolicitudesContractMappings.ToListarQuery(
-            Request.Query,
-            q,
-            entD,
-            entH,
-            venD,
-            venH,
-            dias,
-            diasMin,
-            diasMax,
-            sort,
-            dir,
-            page,
-            size);
-        var result = await sender.Send(query, cancellationToken);
-        return this.ToActionResult(result, r => r.ToResponse());
+        var result = await orchestrator.ListarAsync(request, cancellationToken);
+        return this.ToActionResult(result);
     }
 
     [HttpGet("catalogos")]
@@ -63,8 +37,24 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> ObtenerCatalogos(CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new ObtenerCatalogosSolicitudQuery(), cancellationToken);
-        return this.ToActionResult(result, dto => dto.ToResponse());
+        var result = await orchestrator.ObtenerCatalogosAsync(cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    [HttpGet("detalle")]
+    [ProducesResponseType<SolicitudDetalleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ObtenerDetalle(
+        [FromQuery] string? folio,
+        CancellationToken cancellationToken)
+    {
+        var result = await orchestrator.ObtenerDetalleAsync(folio, cancellationToken);
+        return this.ToActionResultWithETag(result);
     }
 
     [HttpGet("edicion")]
@@ -79,13 +69,8 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
         [FromQuery] string? folio,
         CancellationToken cancellationToken)
     {
-        var folioValues = Request.Query["folio"];
-        var query = SolicitudesContractMappings.ToEdicionQuery(folio, folioValues.Count);
-        var result = await sender.Send(query, cancellationToken);
-        return this.ToActionResultWithETag(
-            result,
-            r => r.Solicitud.ToEdicionResponse(),
-            r => SolicitudesContractMappings.FormatStrongETag(r.VersionConcurrencia));
+        var result = await orchestrator.ObtenerParaEdicionAsync(folio, cancellationToken);
+        return this.ToActionResultWithETag(result);
     }
 
     [HttpPost]
@@ -104,17 +89,8 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
         [FromBody] CrearSolicitudRequest request,
         CancellationToken cancellationToken)
     {
-        var session = sessions.GetCurrentSession();
-        if (session is null)
-        {
-            return this.UnauthorizedProblem();
-        }
-
-        var result = await sender.Send(request.ToCommand(session.UserId, idempotencyKey), cancellationToken);
-        return this.ToCreatedOrOkResult(
-            result,
-            r => r.Solicitud.ToResponse(),
-            r => r.FueRecuperadaPorIdempotencia);
+        var result = await orchestrator.CrearAsync(request, idempotencyKey, cancellationToken);
+        return this.ToCreatedOrOkResult(result);
     }
 
     [HttpPut("{id}")]
@@ -132,18 +108,8 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
         [FromBody] ActualizarSolicitudRequest request,
         CancellationToken cancellationToken)
     {
-        var session = sessions.GetCurrentSession();
-        if (session is null)
-        {
-            return this.UnauthorizedProblem();
-        }
-
-        var command = request.ToCommand(session.UserId, id, Request.Headers.IfMatch);
-        var result = await sender.Send(command, cancellationToken);
-        return this.ToActionResultWithETag(
-            result,
-            r => r.Solicitud.ToEdicionResponse(),
-            r => SolicitudesContractMappings.FormatStrongETag(r.VersionConcurrencia));
+        var result = await orchestrator.ActualizarAsync(id, request, cancellationToken);
+        return this.ToActionResultWithETag(result);
     }
 
     [HttpDelete("{id}")]
@@ -162,17 +128,7 @@ public sealed class SolicitudesController(ISender sender, IAuthenticatedSessionS
         [FromRoute] string? id,
         CancellationToken cancellationToken)
     {
-        var session = sessions.GetCurrentSession();
-        if (session is null)
-        {
-            return this.UnauthorizedProblem();
-        }
-
-        var command = SolicitudesContractMappings.ToEliminarCommand(
-            session.UserId,
-            id,
-            Request.Headers.IfMatch);
-        var result = await sender.Send(command, cancellationToken);
+        var result = await orchestrator.EliminarAsync(id, cancellationToken);
         return this.ToNoContentResult(result);
     }
 }

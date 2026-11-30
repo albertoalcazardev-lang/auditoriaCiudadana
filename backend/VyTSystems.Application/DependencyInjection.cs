@@ -18,7 +18,7 @@ public static class DependencyInjection
 
         services.AddMediatR(config =>
         {
-            config.LicenseKey = Environment.GetEnvironmentVariable("VYT_MEDIATR_LICENSE_KEY");
+
             config.RegisterServicesFromAssembly(assembly);
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });

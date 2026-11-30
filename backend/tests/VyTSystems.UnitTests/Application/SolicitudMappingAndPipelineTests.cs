@@ -9,6 +9,7 @@ using VyTSystems.Application.Solicitudes.Crear;
 using VyTSystems.Application.Solicitudes.Editar;
 using VyTSystems.Application.Solicitudes.Eliminar;
 using VyTSystems.Application.Solicitudes.Listar;
+using VyTSystems.Application.Solicitudes.ObtenerDetalle;
 using VyTSystems.Application.Solicitudes.ObtenerParaEdicion;
 
 namespace VyTSystems.UnitTests.Application;
@@ -30,6 +31,7 @@ public sealed class SolicitudMappingAndPipelineTests
 
         Assert.Contains(services, d => d.ServiceType == typeof(TimeProvider));
         Assert.Contains(services, d => d.ServiceType == typeof(IValidator<CrearSolicitudCommand>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IValidator<ObtenerDetalleSolicitudQuery>));
         Assert.Contains(services, d => d.ServiceType == typeof(IValidator<ObtenerSolicitudParaEdicionQuery>));
         Assert.Contains(services, d => d.ServiceType == typeof(IValidator<EditarSolicitudCommand>));
         Assert.Contains(services, d => d.ServiceType == typeof(IValidator<ListarSolicitudesQuery>));
@@ -63,7 +65,7 @@ public sealed class SolicitudMappingAndPipelineTests
             FechaVencimiento: "bad");
 
         var ex = await Assert.ThrowsAsync<ValidationException>(() =>
-            behavior.Handle(invalido, _ =>
+            behavior.Handle(invalido, () =>
             {
                 nextInvocado = true;
                 return Task.FromResult(Result.Failure<CrearSolicitudResult>(Error.Failure("Test", "No")));
@@ -77,12 +79,26 @@ public sealed class SolicitudMappingAndPipelineTests
     [Fact]
     public async Task ValidationBehavior_ConEditarYObtenerParaEdicionInvalidos_CortaPipelineSinAttemptedValue()
     {
+        var detalleBehavior = new ValidationBehavior<ObtenerDetalleSolicitudQuery, Result<ObtenerDetalleSolicitudResult>>(
+            [new ObtenerDetalleSolicitudValidator()]);
+
+        var nextDetalle = false;
+        var exDetalle = await Assert.ThrowsAsync<ValidationException>(() =>
+            detalleBehavior.Handle(new ObtenerDetalleSolicitudQuery("   "), () =>
+            {
+                nextDetalle = true;
+                return Task.FromResult(Result.Failure<ObtenerDetalleSolicitudResult>(Error.Failure("Test", "No")));
+            }, CancellationToken.None));
+        Assert.False(nextDetalle);
+        Assert.Contains(exDetalle.Errors, e => e.PropertyName == "Folio");
+        Assert.All(exDetalle.Errors, failure => Assert.Null(failure.AttemptedValue));
+
         var queryBehavior = new ValidationBehavior<ObtenerSolicitudParaEdicionQuery, Result<ObtenerSolicitudParaEdicionResult>>(
             [new ObtenerSolicitudParaEdicionValidator()]);
 
         var nextQuery = false;
         var exQuery = await Assert.ThrowsAsync<ValidationException>(() =>
-            queryBehavior.Handle(new ObtenerSolicitudParaEdicionQuery("   "), _ =>
+            queryBehavior.Handle(new ObtenerSolicitudParaEdicionQuery("   "), () =>
             {
                 nextQuery = true;
                 return Task.FromResult(Result.Failure<ObtenerSolicitudParaEdicionResult>(Error.Failure("Test", "No")));
@@ -112,7 +128,7 @@ public sealed class SolicitudMappingAndPipelineTests
             FechaVencimiento: "2026-05-15");
 
         var exEdit = await Assert.ThrowsAsync<ValidationException>(() =>
-            editBehavior.Handle(cmdInvalido, _ =>
+            editBehavior.Handle(cmdInvalido, () =>
             {
                 nextEdit = true;
                 return Task.FromResult(Result.Failure<EditarSolicitudResult>(Error.Failure("Test", "No")));

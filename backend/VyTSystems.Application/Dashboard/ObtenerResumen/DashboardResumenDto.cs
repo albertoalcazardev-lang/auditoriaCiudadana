@@ -1,4 +1,4 @@
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 
 namespace VyTSystems.Application.Dashboard.ObtenerResumen;
 

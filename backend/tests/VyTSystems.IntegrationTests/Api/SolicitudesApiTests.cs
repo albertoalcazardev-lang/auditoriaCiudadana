@@ -5,7 +5,7 @@ using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Application.Common.Results;
 using VyTSystems.Application.Solicitudes.Catalogos;
 using VyTSystems.Application.Solicitudes.Crear;

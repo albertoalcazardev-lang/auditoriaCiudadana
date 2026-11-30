@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using VyTSystems.API.Contracts.Auth;
+using VyTSystems.Application.Abstractions.Authentication;
 
 namespace VyTSystems.API.Services.Authentication;
 
@@ -9,7 +9,7 @@ internal sealed class AuthenticatedSessionService(IHttpContextAccessor accessor)
 {
     private static readonly string[] RecognizedRoles = ["Administrador", "Consulta"];
 
-    public SessionResponse? GetCurrentSession()
+    public AuthenticatedSession? GetCurrentSession()
     {
         var user = accessor.HttpContext?.User;
         if (user?.Identity?.IsAuthenticated != true)
@@ -20,7 +20,7 @@ internal sealed class AuthenticatedSessionService(IHttpContextAccessor accessor)
         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(userName))
             return null;
 
-        return new SessionResponse(userId, userName, RecognizedRoles.Where(user.IsInRole).ToArray());
+        return new AuthenticatedSession(userId, userName, RecognizedRoles.Where(user.IsInRole).ToArray());
     }
 
     public Task SignOutAsync()

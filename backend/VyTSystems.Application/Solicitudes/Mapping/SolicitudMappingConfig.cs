@@ -1,5 +1,5 @@
 using Mapster;
-using VyTSystems.Application.Abstractions.Persistence;
+using VyTSystems.Domain.Repositories;
 using VyTSystems.Application.Solicitudes.Catalogos;
 using VyTSystems.Application.Solicitudes.Common;
 using VyTSystems.Application.Solicitudes.Crear;

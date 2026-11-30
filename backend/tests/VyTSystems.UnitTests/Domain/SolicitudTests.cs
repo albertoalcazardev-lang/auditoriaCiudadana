@@ -193,6 +193,15 @@ public sealed class SolicitudTests
             fechaVencimiento: vencimiento);
 
         Assert.Equal(EstatusEfectivo.Entregada, entregada.ObtenerEstatusEfectivo(new DateOnly(2026, 5, 21)));
+
+        // Equivalencia exacta de los métodos estáticos puros
+        Assert.Equal(5, Solicitud.CalcularDiasRestantes(vencimiento, new DateOnly(2026, 5, 15)));
+        Assert.Equal(0, Solicitud.CalcularDiasRestantes(vencimiento, vencimiento));
+        Assert.Equal(0, Solicitud.CalcularDiasRestantes(vencimiento, new DateOnly(2026, 5, 25)));
+        Assert.Equal(EstatusEfectivo.EnProceso, Solicitud.ObtenerEstatusEfectivo(EstatusEntrega.EnProceso, vencimiento, new DateOnly(2026, 5, 19)));
+        Assert.Equal(EstatusEfectivo.EnProceso, Solicitud.ObtenerEstatusEfectivo(EstatusEntrega.EnProceso, vencimiento, vencimiento));
+        Assert.Equal(EstatusEfectivo.Vencida, Solicitud.ObtenerEstatusEfectivo(EstatusEntrega.EnProceso, vencimiento, new DateOnly(2026, 5, 21)));
+        Assert.Equal(EstatusEfectivo.Entregada, Solicitud.ObtenerEstatusEfectivo(EstatusEntrega.Entregada, vencimiento, new DateOnly(2026, 5, 21)));
     }
 
     [Fact]

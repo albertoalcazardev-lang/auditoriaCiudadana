@@ -1,4 +1,4 @@
-import { CheckCircle2, Hash, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Hash, Pencil, Plus } from 'lucide-react';
 import { formatIsoToDdMmYyyy } from '../hooks/solicitudesDateUtils';
 import type { SolicitudConfirmacionResumen } from '../types/solicitudes.types';
 
@@ -8,6 +8,7 @@ interface SolicitudConfirmacionViewProps {
   onRegistrarOtra?: () => void;
   onEditarSolicitud?: () => void;
   onSeguirEditando?: () => void;
+  onVolverDetalle?: () => void;
   onVolverPanel: () => void;
 }
 
@@ -24,6 +25,7 @@ export function SolicitudConfirmacionView({
   onRegistrarOtra,
   onEditarSolicitud,
   onSeguirEditando,
+  onVolverDetalle,
   onVolverPanel,
 }: SolicitudConfirmacionViewProps) {
   const { resultado } = confirmacion;
@@ -123,7 +125,7 @@ export function SolicitudConfirmacionView({
         </div>
       </dl>
 
-      <div className="solicitud-actions-bar">
+      <div className="solicitud-actions-bar solicitud-actions-bar--confirm">
         <div className="solicitud-actions-buttons">
           <button
             type="button"
@@ -132,6 +134,17 @@ export function SolicitudConfirmacionView({
           >
             Volver al panel
           </button>
+
+          {isUpdated && onVolverDetalle && (
+            <button
+              type="button"
+              className="solicitud-btn solicitud-btn-secondary"
+              onClick={onVolverDetalle}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Volver al detalle
+            </button>
+          )}
 
           {!isUpdated && onEditarSolicitud && (
             <button
